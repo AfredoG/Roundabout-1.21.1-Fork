@@ -145,9 +145,9 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().kingNothingBlockFormPredictions != null) {
+        if (getAdvancedConfig().kingNothingBlockFormPredictionsV4 != null) {
             MainUtil.KING_NOTHING_BLOCK_FORM_PREDICT.clear();
-            for (String entry : getAdvancedConfig().kingNothingBlockFormPredictions) {
+            for (String entry : getAdvancedConfig().kingNothingBlockFormPredictionsV4) {
                 try {
                     String[] split = entry.split(":");
 
@@ -176,9 +176,9 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().kingNothingEntityFormPredictionsv2 != null) {
+        if (getAdvancedConfig().kingNothingEntityFormPredictionsV5 != null) {
             MainUtil.KING_NOTHING_ENTITY_FORM_PREDICT.clear();
-            for (String entry : getAdvancedConfig().kingNothingEntityFormPredictionsv2) {
+            for (String entry : getAdvancedConfig().kingNothingEntityFormPredictionsV5) {
                 try {
                     String[] split = entry.split(":");
 
@@ -199,7 +199,8 @@ public abstract class ConfigManager {
                     }
                     ResourceLocation targetId = new ResourceLocation(split[2], split[3]);
                     EntityType<?> targetEntity = BuiltInRegistries.ENTITY_TYPE.get(targetId);
-                    if (targetEntity.equals(EntityType.PIG) && !targetId.equals(new ResourceLocation("minecraft", "pig"))) {
+                    if ((targetEntity.equals(EntityType.PIG) && !targetId.equals(new ResourceLocation("minecraft", "pig")))
+                            || targetEntity.equals(EntityType.PLAYER)) {
                         Roundabout.LOGGER.warn("Invalid entity form predict output: {}", targetId);
                         continue;
                     }
@@ -210,38 +211,72 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().kingNothingBlockGroups != null) {
+        if (getAdvancedConfig().kingNothingBlockGroupsV4 != null) {
             MainUtil.KING_NOTHING_BLOCK_GROUPS.clear();
             MainUtil.KING_NOTHING_BLOCK_KEYS.clear();
-            for (String entry : getAdvancedConfig().kingNothingBlockGroups) {
+            for (String entry : getAdvancedConfig().kingNothingBlockGroupsV4) {
                 try {
                     String[] split = entry.split(":");
-                    if (split.length < 4 && split.length % 2 != 0) {
+                    if (split.length != 3) {
                         Roundabout.LOGGER.warn("Invalid block group entry: {}", entry);
                         continue;
                     }
+                    String groupID = split[0];
                     Set<Block> group = new HashSet<>();
-                    ResourceLocation sourceId = new ResourceLocation(split[0],split[1]);
-                    Block sourceBlock = BuiltInRegistries.BLOCK.get(sourceId);
-                    if (sourceBlock.asItem().equals(Items.AIR) || sourceBlock.equals(Blocks.AIR)
-                            || sourceBlock.defaultDestroyTime() < 0) {
-                        Roundabout.LOGGER.warn("Invalid block group key: {}", sourceBlock);
+                    boolean groupIsPresent = false;
+                    if (MainUtil.KING_NOTHING_BLOCK_GROUPS.containsKey(groupID)) {
+                        group = MainUtil.KING_NOTHING_BLOCK_GROUPS.get(groupID);
+                        groupIsPresent = true;
+                    }
+                    ResourceLocation targetId = new ResourceLocation(split[1], split[2]);
+                    Block targetBlock = BuiltInRegistries.BLOCK.get(targetId);
+                    if (targetBlock.equals(Blocks.AIR)
+                            || targetBlock.defaultDestroyTime() < 0 || group.contains(targetBlock)) {
+                        Roundabout.LOGGER.warn("Invalid block group value: {}", targetBlock);
                         continue;
                     }
-                    for (int i = 0; i < split.length; i += 2) {
-                        ResourceLocation targetId = new ResourceLocation(split[i], split[i + 1]);
-                        Block targetBlock = BuiltInRegistries.BLOCK.get(targetId);
-                        if (targetBlock.asItem().equals(Items.AIR) || targetBlock.equals(Blocks.AIR)
-                                || targetBlock.defaultDestroyTime() < 0 || group.contains(targetBlock)) {
-                            Roundabout.LOGGER.warn("Invalid block group value: {}", targetBlock);
-                            continue;
-                        }
-                        MainUtil.KING_NOTHING_BLOCK_KEYS.put(targetBlock, sourceBlock);
-                        group.add(targetBlock);
+                    MainUtil.KING_NOTHING_BLOCK_KEYS.put(targetBlock, groupID);
+                    group.add(targetBlock);
+                    if (!groupIsPresent) {
+                        MainUtil.KING_NOTHING_BLOCK_GROUPS.put(groupID, group);
                     }
-                    MainUtil.KING_NOTHING_BLOCK_GROUPS.put(sourceBlock, group);
                 } catch (Exception e) {
                     Roundabout.LOGGER.error("Failed to parse block group entry '{}'", entry, e);
+                }
+            }
+        }
+
+        if (getAdvancedConfig().kingNothingEntityGroupsV2 != null) {
+            MainUtil.KING_NOTHING_ENTITY_GROUPS.clear();
+            MainUtil.KING_NOTHING_ENTITY_KEYS.clear();
+            for (String entry : getAdvancedConfig().kingNothingEntityGroupsV2) {
+                try {
+                    String[] split = entry.split(":");
+                    if (split.length != 3) {
+                        Roundabout.LOGGER.warn("Invalid entity group entry: {}", entry);
+                        continue;
+                    }
+                    String groupID = split[0];
+                    Set<EntityType<?>> group = new HashSet<>();
+                    boolean groupIsPresent = false;
+                    if (MainUtil.KING_NOTHING_ENTITY_GROUPS.containsKey(groupID)) {
+                        group = MainUtil.KING_NOTHING_ENTITY_GROUPS.get(groupID);
+                        groupIsPresent = true;
+                    }
+                    ResourceLocation targetId = new ResourceLocation(split[1], split[2]);
+                    EntityType<?> targetEntity = BuiltInRegistries.ENTITY_TYPE.get(targetId);
+                    if ((targetEntity.equals(EntityType.PIG) && !targetId.equals(new ResourceLocation("minecraft", "pig"))
+                            || targetEntity.equals(EntityType.PLAYER) || group.contains(targetEntity))) {
+                        Roundabout.LOGGER.warn("Invalid entity group value: {}", targetEntity);
+                        continue;
+                    }
+                    MainUtil.KING_NOTHING_ENTITY_KEYS.put(targetEntity, groupID);
+                    group.add(targetEntity);
+                    if (!groupIsPresent) {
+                        MainUtil.KING_NOTHING_ENTITY_GROUPS.put(groupID, group);
+                    }
+                } catch (Exception e) {
+                    Roundabout.LOGGER.error("Failed to parse entity group entry '{}'", entry, e);
                 }
             }
         }
@@ -254,6 +289,95 @@ public abstract class ConfigManager {
         if (getAdvancedConfig().kingNothingMobSniffBlacklistv2 != null) {
             MainUtil.kingNothingMobSniffBlacklist.clear();
             MainUtil.kingNothingMobSniffBlacklist.addAll(getAdvancedConfig().kingNothingMobSniffBlacklistv2);
+        }
+
+        if (getAdvancedConfig().kingNothingBlockSniffOverridesV3 != null) {
+            MainUtil.KING_NOTHING_BLOCK_SNIFF_OVERRIDES.clear();
+            for (String entry : getAdvancedConfig().kingNothingBlockSniffOverridesV3) {
+                try {
+                    String[] split = entry.split(":");
+
+                    if (split.length != 4) {
+                        Roundabout.LOGGER.warn("Invalid block sniff override entry: {}", entry);
+                        continue;
+                    }
+
+                    ResourceLocation sourceId = new ResourceLocation(split[0], split[1]);
+                    Block sourceItem = BuiltInRegistries.BLOCK.get(sourceId);
+                    if (sourceItem.equals(Blocks.AIR)) {
+                        Roundabout.LOGGER.warn("Invalid block sniff override input: {}", sourceId);
+                        continue;
+                    }
+                    ResourceLocation targetId = new ResourceLocation(split[2], split[3]);
+                    Block targetBlock = BuiltInRegistries.BLOCK.get(targetId);
+                    if (targetBlock.asItem().equals(Items.AIR) || targetBlock.equals(Blocks.AIR)
+                            || targetBlock.defaultDestroyTime() < 0) {
+                        Roundabout.LOGGER.warn("Invalid block sniff override output: {}", targetId);
+                        continue;
+                    }
+                    MainUtil.KING_NOTHING_BLOCK_SNIFF_OVERRIDES.put(sourceItem, targetBlock);
+                } catch (Exception e) {
+                    Roundabout.LOGGER.error("Failed to parse block sniff override entry '{}'", entry, e);
+                }
+            }
+        }
+
+        if (getAdvancedConfig().kingNothingEntitySniffOverridesv2 != null) {
+            MainUtil.KING_NOTHING_ENTITY_SNIFF_OVERRIDES.clear();
+            for (String entry : getAdvancedConfig().kingNothingEntitySniffOverridesv2) {
+                try {
+                    String[] split = entry.split(":");
+
+                    if (split.length != 4) {
+                        Roundabout.LOGGER.warn("Invalid entity sniff override entry: {}", entry);
+                        continue;
+                    }
+
+                    ResourceLocation sourceId = new ResourceLocation(split[0], split[1]);
+                    EntityType<?> sourceType = BuiltInRegistries.ENTITY_TYPE.get(sourceId);
+                    if ((sourceType.equals(EntityType.PIG) && !sourceId.equals(
+                            new ResourceLocation("minecraft", "pig"))) || sourceType.equals(EntityType.PLAYER)) {
+                        Roundabout.LOGGER.warn("Invalid entity sniff override input: {}", sourceId);
+                        continue;
+                    }
+                    ResourceLocation targetId = new ResourceLocation(split[2], split[3]);
+                    EntityType<?> targetType = BuiltInRegistries.ENTITY_TYPE.get(targetId);
+                    if ((targetType.equals(EntityType.PIG) && !targetId.equals(
+                            new ResourceLocation("minecraft", "pig"))) || sourceType.equals(EntityType.PLAYER)) {
+                        Roundabout.LOGGER.warn("Invalid entity sniff override input: {}", targetId);
+                        continue;
+                    }
+                    MainUtil.KING_NOTHING_ENTITY_SNIFF_OVERRIDES.put(sourceType, targetType);
+                } catch (Exception e) {
+                    Roundabout.LOGGER.error("Failed to parse block sniff override entry '{}'", entry, e);
+                }
+            }
+        }
+
+        if (getAdvancedConfig().silverChariotRapierSlashBreakableBlocks != null) {
+            MainUtil.SILVER_CHARIOT_RAPIER_SLASH_BREAKABLE_BLOCKS.clear();
+            for (String entry : getAdvancedConfig().silverChariotRapierSlashBreakableBlocks) {
+                try {
+                    String[] split = entry.split(":");
+                    if (split.length != 2) {
+                        Roundabout.LOGGER.warn("Invalid rapier slash breakable block entry: {}", entry);
+                        continue;
+                    }
+                    ResourceLocation sourceId = new ResourceLocation(split[0], split[1]);
+                    Block sourceBlock = BuiltInRegistries.BLOCK.get(sourceId);
+
+                    if (
+                            sourceBlock.equals(Blocks.AIR)
+                    ) {
+                        Roundabout.LOGGER.warn("Invalid rapier slash breakable block entry: {}", entry);
+                        continue;
+                    }
+
+                    MainUtil.SILVER_CHARIOT_RAPIER_SLASH_BREAKABLE_BLOCKS.add(sourceBlock);
+                } catch (Exception e) {
+                    Roundabout.LOGGER.error("Failed to parse rapier slash breakable block entry '{}'", entry, e);
+                }
+            }
         }
 
         if (getAdvancedConfig().silverChariotBlocksToSlabsV2 != null)
@@ -280,6 +404,7 @@ public abstract class ConfigManager {
                             || targetBlock.equals(Blocks.AIR)
                     ) {
                         Roundabout.LOGGER.warn("Invalid whole block to slab block entry: {}", entry);
+                        continue;
                     }
 
                     MainUtil.SILVER_CHARIOT_BLOCK_TO_SLAB.put(sourceBlock, targetBlock);
@@ -307,6 +432,7 @@ public abstract class ConfigManager {
                                     sourceBlock.equals(Blocks.AIR)
                     ) {
                         Roundabout.LOGGER.warn("Invalid statue material block entry: {}", entry);
+                        continue;
                     }
 
                     MainUtil.SILVER_CHARIOT_STATUE_MATERIAL_BLOCKS.add(sourceBlock);
@@ -575,11 +701,11 @@ public abstract class ConfigManager {
                 }
             }
         }
-        if (getAdvancedConfig().naturalStandUserMobPoolv12 != null)
+        if (getAdvancedConfig().naturalStandUserMobPoolv13 != null)
         {
             ModItems.STAND_ARROW_POOL_FOR_MOBS.clear();
 
-            for (String disc : getAdvancedConfig().naturalStandUserMobPoolv12)
+            for (String disc : getAdvancedConfig().naturalStandUserMobPoolv13)
             {
                 String[] split = disc.split(":");
 
@@ -600,7 +726,7 @@ public abstract class ConfigManager {
                 }
             }
         }
-        if (getAdvancedConfig().humanoidOnlyStandUserMobPoolv3 != null)
+        if (getAdvancedConfig().humanoidOnlyStandUserMobPoolv4 != null)
         {
             ModItems.STAND_ARROW_POOL_FOR_HUMANOID_MOBS.clear();
 
@@ -608,7 +734,7 @@ public abstract class ConfigManager {
                 ModItems.STAND_ARROW_POOL_FOR_HUMANOID_MOBS.addAll(ModItems.STAND_ARROW_POOL_FOR_MOBS);
             }
 
-            for (String disc : getAdvancedConfig().humanoidOnlyStandUserMobPoolv3)
+            for (String disc : getAdvancedConfig().humanoidOnlyStandUserMobPoolv4)
             {
                 String[] split = disc.split(":");
 
@@ -631,11 +757,11 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().standArrowSecondaryPoolv9 != null)
+        if (getAdvancedConfig().standArrowSecondaryPoolv11 != null)
         {
             ModItems.STAND_ARROW_SECONDARY_STAND_POOL.clear();
 
-            for (String disc : getAdvancedConfig().standArrowSecondaryPoolv9)
+            for (String disc : getAdvancedConfig().standArrowSecondaryPoolv11)
             {
                 String[] split = disc.split(":");
 

@@ -40,12 +40,11 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
-import net.minecraft.world.entity.Entity;
-import net.minecraft.world.entity.EntityType;
-import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.*;
+import net.minecraft.world.entity.monster.AbstractSkeleton;
 import net.minecraft.world.entity.monster.Skeleton;
 import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.entity.vehicle.Boat;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.Level;
@@ -100,6 +99,10 @@ public class Powers20thCenturyBoy extends NewDashPreset {
     public void onStandSummon(boolean desummon) {
         super.onStandSummon(desummon);
         setInvincibleState(false, true);
+        if (self instanceof Player) {
+            this.getStandUserSelf().roundabout$setStandAnimation((byte) 0);
+            this.getStandUserSelf().roundabout$getWornStandAnimation().stop();
+        }
     }
 
     @Override
@@ -108,6 +111,15 @@ public class Powers20thCenturyBoy extends NewDashPreset {
         setInvincibleState(false, true);
     }
 
+    @Override
+    public boolean interceptSuccessfulDamageDealtEvent(DamageSource $$0, float $$1, LivingEntity target){
+        if (!self.level().isClientSide()) {
+            if (ClientNetworking.getAppropriateConfig().centuryBoySettings.CBCancelsOnHurt) {
+                setInvincibleState(false, false);
+            }
+        }
+        return false;
+    }
 
     @Override
     public void addAdditionalSaveData(CompoundTag $$0) {
@@ -178,14 +190,16 @@ public class Powers20thCenturyBoy extends NewDashPreset {
     }
 
     /** wip stuffz **/
+    /* The stand is finished!
     public boolean isWip(){return true;}
+
     public Component ifWipListDevStatus(){
         return Component.translatable(  "roundabout.dev_status.active").withStyle(ChatFormatting.DARK_PURPLE);
     }
     public Component ifWipListDev(){
         return Component.literal(  "Waiter").withStyle(ChatFormatting.WHITE);
     }
-
+    /*
     @Override
     public boolean isStandEnabled() {return ClientNetworking.getAppropriateConfig().centuryBoySettings.enableCenturyBoy;}
 
@@ -333,6 +347,7 @@ public class Powers20thCenturyBoy extends NewDashPreset {
         if (!this.invincibleState){
             setCooldownCheck();
         }
+        invincibleState = !invincibleState;
     }
 
     @Override
@@ -377,7 +392,11 @@ public class Powers20thCenturyBoy extends NewDashPreset {
             }
         }
 
-        self.dismountTo(self.getX(), self.getY(), self.getZ());
+        if (self.isPassenger()) {
+            Vec3 vec = self.getVehicle().getDismountLocationForPassenger(self);
+            self.stopRiding();
+            self.dismountTo(vec.x, vec.y, vec.z);
+        }
         ((ILivingEntityAccess) self).roundabout$setSharedFlag(7, false);
 
         invincibleState = invincible;
@@ -407,6 +426,11 @@ public class Powers20thCenturyBoy extends NewDashPreset {
             }
             this.self.stopUsingItem();
             if(this.isClient()){ClientUtil.stopDestroyingBlock();}
+
+            if (self instanceof Player PL && !ClientNetworking.getAppropriateConfig().centuryBoySettings.CBCanMoveCamera) {
+                playerheadRotY = PL.getViewYRot(1);
+                playerheadRotX = PL.getViewXRot(1);
+            }
         } else {
             staticMode = 0;
         }
@@ -705,18 +729,29 @@ public class Powers20thCenturyBoy extends NewDashPreset {
         return invincibleState;
     }
 
-    private int stallingTicks = 0;
+    private int getStallingPenalityCap() { return 120; }
+    private float getPenalityMultiplier() {return 1.5F; }
 
     private void setCooldownCheck() {
+        if (ClientNetworking.getAppropriateConfig().centuryBoySettings.useOldStallSytem) { return; }
+
         int normalCooldown = ConfigManager.getConfig().centuryBoySettings.invincibilityCooldown;
         int punishment = 0;
-        if (stallingTicks > 120) {
-            punishment = (int)((stallingTicks - 120) * 1.5f);
+        int check = getMaxDefenceTicks() - currentDefenseTicks;
+        if (check > getStallingPenalityCap()) {
+            punishment = Math.round((check - getStallingPenalityCap()) * getPenalityMultiplier());
         }
-        stallingTicks = 0;
 
+        if (!isClient()) {
+            if (this.getSelf() instanceof Player) {
+                S2CPacketUtil.sendCooldownSyncPacket(((ServerPlayer) this.getSelf()), PowerIndex.SKILL_2, normalCooldown + punishment);
+            }
+        }
         this.setCooldown(PowerIndex.SKILL_2, normalCooldown + punishment);
     }
+
+    private float playerheadRotY = 0;
+    private float playerheadRotX = 0;
 
     @Override
     public void tickPower() {
@@ -729,12 +764,26 @@ public class Powers20thCenturyBoy extends NewDashPreset {
             staticMode = 0;
         }
 
+        /*
+        if (self instanceof AbstractSkeleton SK && SK.level() != null && SK.getTarget() == null) {
+            if (SK.level().canSeeSky(SK.blockPosition()) && SK.level().isDay() && SK.isOnFire()
+                    && SK.getItemBySlot(EquipmentSlot.HEAD).isEmpty()) {
+                if (!invincibleState) {
+                    setInvincibleState(true, true);
+                }
+            }else {
+                if (invincibleState) {
+                    setInvincibleState(false, true);
+                }
+            }
+        }
+        */
 
         if (deflectTicks > 0) deflectTicks--;
 
         if (!invincibleState){
-            if (currentDefenseTicks < maxDefenceTicks){
-                currentDefenseTicks += chargingDefenseTicks;
+            if (currentDefenseTicks < getMaxDefenceTicks()){
+                currentDefenseTicks += getChargeDefenseTicks();
             }
             if (shouldDefenceTick && waitTicks > 0){
                 waitTicks--;
@@ -742,20 +791,27 @@ public class Powers20thCenturyBoy extends NewDashPreset {
         } else {
             if (shouldDefenceTick){
                 currentDefenseTicks--;
-                stallingTicks++;
             }
             if (currentDefenseTicks < 1){
                 if (ClientNetworking.getAppropriateConfig().centuryBoySettings.useOldStallSytem) {
                     this.getSelf().hurt(ModDamageTypes.of(self.level(), ModDamageTypes.BRAIN_DEAD, this.self),
                             self.getMaxHealth() + 4f);
                 } else {
-                    setInvincibleState(false);
                     setCooldownCheck();
+                    setInvincibleState(false);
                 }
             }
         }
         if (waitTicks < 0){
             shouldDefenceTick = false;
+        }
+    }
+
+    public void tickPowerEnd(){
+        super.tickPowerEnd();
+        if (invincibleState && self instanceof Player PL && !ClientNetworking.getAppropriateConfig().centuryBoySettings.CBCanMoveCamera) {
+            PL.setYHeadRot(playerheadRotY);
+            PL.setXRot(playerheadRotX);
         }
     }
 
@@ -938,7 +994,7 @@ public class Powers20thCenturyBoy extends NewDashPreset {
     /** hud **/
     @Override
     public boolean replaceHudActively() {
-        return (invincibleState || currentDefenseTicks < maxDefenceTicks);
+        return (invincibleState || currentDefenseTicks < getMaxDefenceTicks());
     }
     public void getReplacementHUD(GuiGraphics context, Player cameraPlayer, int screenWidth, int screenHeight, int x,
                                   boolean removeNum){
@@ -951,5 +1007,8 @@ public class Powers20thCenturyBoy extends NewDashPreset {
     }
     public int getDefenceTicks() {
         return currentDefenseTicks;
+    }
+    private int getChargeDefenseTicks() {
+        return chargingDefenseTicks;
     }
 }

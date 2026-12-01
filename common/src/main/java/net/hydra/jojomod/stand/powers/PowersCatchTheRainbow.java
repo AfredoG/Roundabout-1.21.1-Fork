@@ -35,13 +35,13 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.util.Mth;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
-import net.minecraft.world.damagesource.DamageType;
 import net.minecraft.world.damagesource.DamageTypes;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.AirItem;
@@ -233,7 +233,13 @@ public class PowersCatchTheRainbow extends NewDashPreset {
         if (isHoldingSneak()) {
             setSkillIcon(context, x, y, 1, StandIcons.CATCH_THE_RAINBOW_RAIN_MEND, PowerIndex.SKILL_1_SNEAK);
         }else {
-            setSkillIcon(context, x, y, 1, StandIcons.CATCH_THE_RAINBOW_BARRIER, PowerIndex.SKILL_1);
+            if (this.barrierState == 0) {
+                setSkillIcon(context, x, y, 1, StandIcons.CATCH_THE_RAINBOW_BARRIER, PowerIndex.SKILL_1);
+            } else if (this.barrierState == 1) {
+                setSkillIcon(context, x, y, 1, StandIcons.CATCH_THE_RAINBOW_BARRIER_FOLLOW, PowerIndex.SKILL_1);
+            } else if (this.barrierState == 2) {
+                setSkillIcon(context, x, y, 1, StandIcons.CATCH_THE_RAINBOW_BARRIER_DELETE, PowerIndex.SKILL_1);
+            }
         }
         setSkillIcon(context, x, y, 2, StandIcons.CATCH_THE_RAINBOW_CHOKE, PowerIndex.SKILL_2);
         setSkillIcon(context, x, y, 4, StandIcons.CATCH_THE_RAINBOW_FULL_DODGE, PowerIndex.SKILL_4);
@@ -328,7 +334,10 @@ public class PowersCatchTheRainbow extends NewDashPreset {
     DEATH_TIMER = 58,
     DODGE_TICKS = 59,
     FULL_DODGE = 60,
-    STUN_TICKS = 61;
+    STUN_TICKS = 61,
+    BARRIER_PLACE = 62,
+    BARRIER_FOLLOW = 63,
+    BARRIER_DELETE = 64;
 
     @Override
     public void powerActivate(PowerContext context){
@@ -388,8 +397,14 @@ public class PowersCatchTheRainbow extends NewDashPreset {
         if (move == RAINMEND) {
             useRainMend();
         }
-        if (move== POWER_1) {
-            barrier();
+        else if (move== BARRIER_PLACE) {
+            barrierPlace();
+        }
+        else if (move == BARRIER_FOLLOW) {
+            barrierFollow();
+        }
+        else if (move == BARRIER_DELETE) {
+            barrierDelete();
         }
         else if (move == DROPDOWN) {
             dropDown();
@@ -427,6 +442,7 @@ public class PowersCatchTheRainbow extends NewDashPreset {
             case STUN_TICKS -> {
                 stunTicks = data;
             }
+            case BARRIER_PLACE, BARRIER_FOLLOW, BARRIER_DELETE -> barrierState = data;
         }
         super.updatePowerInt(activePower,data);
     }
@@ -455,8 +471,8 @@ public class PowersCatchTheRainbow extends NewDashPreset {
         }
     }
 
-    //rain speed
-    @Override
+    //rain speed -> its in standuserentity now
+    /*@Override
     public float inputSpeedModifiers(float basis) {
         if (isInRain() && PowerTypes.hasStandActive(self)){
             if (!(this.getSelf() instanceof Mob)) {
@@ -464,7 +480,7 @@ public class PowersCatchTheRainbow extends NewDashPreset {
             }
         }
         return super.inputSpeedModifiers(basis);
-    }
+    }*/
 
     @Override
     public int getJumpHeightAddon(){
@@ -574,6 +590,13 @@ public class PowersCatchTheRainbow extends NewDashPreset {
                 this.updatePowerInt(STUN_TICKS, stunTicks);
                 S2CPacketUtil.sendIntPowerDataPacket((Player) this.self, PowersCatchTheRainbow.STUN_TICKS, stunTicks);
 
+                this.updatePowerInt(BARRIER_PLACE, barrierState);
+                S2CPacketUtil.sendIntPowerDataPacket((Player) this.self, PowersCatchTheRainbow.BARRIER_PLACE, barrierState);
+                this.updatePowerInt(BARRIER_FOLLOW, barrierState);
+                S2CPacketUtil.sendIntPowerDataPacket((Player) this.self, PowersCatchTheRainbow.BARRIER_FOLLOW, barrierState);
+                this.updatePowerInt(BARRIER_DELETE, barrierState);
+                S2CPacketUtil.sendIntPowerDataPacket((Player) this.self, PowersCatchTheRainbow.BARRIER_DELETE, barrierState);
+
                 if(Off_hand_entity == null){
                     HasOffHand = true;
                 }
@@ -617,14 +640,13 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
     @Override
     public boolean cheatDeath(DamageSource dsource){
-        if (!dsource.is(ModDamageTypes.SUNLIGHT) && !dsource.is(DamageTypes.GENERIC_KILL) && !dsource.is(ModDamageTypes.INFINITE_SPIN)
-                && self instanceof Player PE) {
+        if (!dsource.is(ModDamageTypes.SUNLIGHT) && !dsource.is(DamageTypes.GENERIC_KILL) && !dsource.is(ModDamageTypes.INFINITE_SPIN)) {
             if (isInRain() && deathTimer == 0 && hasStandActive(self)) {
                 if (!this.self.level().isClientSide) {
                     deathTimer = (ClientNetworking.getAppropriateConfig().catchTheRainbowSettings.catchTheRainbowLifeClutchCooldown);
-                    PE.setHealth(1);
-                    PE.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 1), PE);
-                    PE.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 60, 10), PE);
+                    self.setHealth(1);
+                    self.addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 20, 1), this.self);
+                    self.addEffect(new MobEffectInstance(MobEffects.DAMAGE_RESISTANCE, 60, 10), this.self);
                     getStandUserSelf().roundabout$setDazed((byte) 0);
                     OffHandReturnServer();
                     playSoundIfPossible(self.level(), null, self.blockPosition(), ModSounds.VAMPIRE_AWAKEN_EVENT,
@@ -669,7 +691,7 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
             if (ent instanceof LivingEntity LV && ent.isAlive()) {
                 this.setCooldown(PowerIndex.SKILL_1_SNEAK, (ClientNetworking.getAppropriateConfig().catchTheRainbowSettings.catchTheRainbowRainMendCooldown));
-                LV.heal(2f);
+                LV.heal(3f);
 
                 MobEffectInstance bleed = LV.getEffect(ModEffects.BLEED);
                 if (bleed != null) {
@@ -730,16 +752,30 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
     //barrier
 
+    // 0 = doesn't exist, 1 = ranged, 2 = attached
+    public int barrierState = 0;
+    public int barrierCooldownDiff = 0;
+
     private void barrierClient(){
         if (!this.onCooldown(PowerIndex.SKILL_1) && isInRain() && ctrDodgeTicks == 0) {
-            this.tryPower(POWER_1, true);
-            tryPowerPacket(POWER_1);
+            if (barrierState == 0) {
+                this.tryPower(BARRIER_PLACE, true);
+                tryPowerPacket(BARRIER_PLACE);
+            }
+            if (barrierState == 1) {
+                this.tryPower(BARRIER_FOLLOW, true);
+                tryPowerPacket(BARRIER_FOLLOW);
+            }
+            if (barrierState == 2) {
+                this.tryPower(BARRIER_DELETE, true);
+                tryPowerPacket(BARRIER_DELETE);
+            }
         }
     }
 
-    private void barrier(){
+    private void barrierPlace(){
         if (!this.self.level().isClientSide()) {
-            this.setCooldown(PowerIndex.SKILL_1, (ClientNetworking.getAppropriateConfig().catchTheRainbowSettings.catchTheRainbowBarrierCooldown));
+            barrierState = 1;
             CTRbarrierEntity barrier = ModEntities.CTR_BARRIER.create(this.self.level());
 
             if (barrier != null) {
@@ -751,6 +787,16 @@ public class PowersCatchTheRainbow extends NewDashPreset {
 
             playSoundIfPossible(self.level(), null, self.blockPosition(), ModSounds.CTR_BARRIER_EVENT,
                     SoundSource.PLAYERS, 1F, 1F);
+        }
+    }
+    private void barrierFollow(){
+        if (!this.self.level().isClientSide()) {
+            barrierState = 2;
+        }
+    }
+    private void barrierDelete() {
+        if (!this.self.level().isClientSide()) {
+            barrierState = 0;
         }
     }
 
@@ -1081,6 +1127,24 @@ public class PowersCatchTheRainbow extends NewDashPreset {
                             1,
                             0);
                 }
+            }
+        }
+    }
+
+    // mob ai yippee
+    public void tickMobAI(LivingEntity attackTarget){
+        if (attackTarget != null && attackTarget.isAlive()) {
+            if (!this.onCooldown(PowerIndex.SKILL_1) && isInRain()) {
+                if (MainUtil.cheapDistanceTo
+                        (this.self.getX(), this.self.getY(), this.self.getZ(), attackTarget.getX(), attackTarget.getY(), attackTarget.getZ()) < 5) {
+                    ((StandUser) this.getSelf()).roundabout$tryPower(PowerIndex.POWER_1, true);
+                }
+            }
+        }
+
+        if (!this.onCooldown(SKILL_1_SNEAK) && isInRain()) {
+            if (self.getHealth() < self.getMaxHealth()/3 || (self.hasEffect(ModEffects.BLEED) && self.getHealth() < self.getMaxHealth()/ 1.5)) {
+                ((StandUser) this.getSelf()).roundabout$tryPower(RAINMEND, true);
             }
         }
     }

@@ -5,10 +5,7 @@ import com.google.common.collect.Lists;
 import com.mojang.blaze3d.vertex.PoseStack;
 import net.hydra.jojomod.access.*;
 import net.hydra.jojomod.block.FancyLighterBlock;
-import net.hydra.jojomod.client.BitesTheDustIndicatorRenderer;
-import net.hydra.jojomod.client.ClientNetworking;
-import net.hydra.jojomod.client.ClientUtil;
-import net.hydra.jojomod.client.StandIcons;
+import net.hydra.jojomod.client.*;
 import net.hydra.jojomod.client.hud.StandHudRender;
 import net.hydra.jojomod.entity.*;
 import net.hydra.jojomod.entity.corpses.FallenMob;
@@ -671,8 +668,7 @@ public class PowersKillerQueen extends NewPunchingStand {
         GREY = 22,
         SAMURAI = 23,
         SPIRIT = 24,
-        BETA = 25,
-        WEAKNESS = 26;
+        BETA = 25;
 
     @Override
     public List<Byte> getSkinList() {
@@ -705,7 +701,6 @@ public class PowersKillerQueen extends NewPunchingStand {
             if (Level > 3 || bypass){
                 l.add(CRACKED);
                 l.add(DEADLY);
-                l.add(WEAKNESS);
                 l.add(CREEPER);
                 l.add(GREY);
             }
@@ -3763,7 +3758,7 @@ public class PowersKillerQueen extends NewPunchingStand {
 
             if (canItemPlantBomb(stack)) {
 
-                if (!hasHandsOut() && !(stack.getItem() instanceof StandArrowItem) && (
+                if (!hasHandsOut() && !(stack.getItem() instanceof WorthyArrowItem) && !(stack.getItem() instanceof StandArrowItem) && (
                         stack.getItem() instanceof ArrowItem
                                 || stack.getItem() instanceof SpectralArrowItem
                                 || stack.getItem() instanceof SniperAmmoItem
@@ -4322,7 +4317,7 @@ public class PowersKillerQueen extends NewPunchingStand {
                 if ((bitesTheDustPlantedEntity != null && !bitesTheDustPlantedEntity.isRemoved() && bitesTheDustPlantedEntity.isAlive()
                         && !((StandUser)bitesTheDustPlantedEntity).roundabout$hasAStand()) && canExecuteMoveWithLevel(getBitesTheDustLevel())
                         && (canExecuteMoveWithLevel(getBitesTheDustDayLevel()) || currentBombStatus != BITES_THE_DUST_BIGGER)
-                        && PowerTypes.isUsingStand(self)
+                        && PowerTypes.hasStandActivelyEquipped(self)
                 ) {
                     if (Objects.nonNull(stand) && stand instanceof KillerQueenEntity KQE) {
                         stand.setFadePercent(30);
@@ -4944,7 +4939,8 @@ public class PowersKillerQueen extends NewPunchingStand {
     public boolean shouldRenderIconEntity(LivingEntity LE) {
         if (LE != null && LE.getId() != this.getSelf().getId()) {
             if (this.getSelf() instanceof Player && this.getSelf().distanceToSqr(LE) <= 1024
-                    && bitesTheDustPlantedEntity != null && isAffectedByBitesTheDust(LE)) {
+                    && bitesTheDustPlantedEntity != null && isAffectedByBitesTheDust(LE)
+                    && LE.distanceTo(bitesTheDustPlantedEntity) < btdRange) {
                 return true;
             }
         }
@@ -4954,9 +4950,11 @@ public class PowersKillerQueen extends NewPunchingStand {
     public void renderIconEntity(LivingEntity LE, PoseStack matrixStack, MultiBufferSource bufferSource) {
         Minecraft mc = Minecraft.getInstance();
         if (LE.getId() == bitesTheDustPlantedEntity.getId()) {
-            BitesTheDustIndicatorRenderer.renderHost(LE, matrixStack, bufferSource, mc.getEntityRenderDispatcher());
+            StandIndicatorsRenderer.renderSimpleIconOnTop(LE, matrixStack, bufferSource, mc.getEntityRenderDispatcher(),
+                    0.275F, 0.25f, StandIcons.BITES_THE_DUST_PLANTED);
         }else {
-            BitesTheDustIndicatorRenderer.renderTarget(LE, matrixStack, bufferSource, mc.getEntityRenderDispatcher());
+            StandIndicatorsRenderer.renderSimpleIconOnTop(LE, matrixStack, bufferSource, mc.getEntityRenderDispatcher(),
+                    0.275F, 0.3f, StandIcons.BITES_THE_DUST_TARGET);
         }
     }
 
@@ -5145,7 +5143,6 @@ public class PowersKillerQueen extends NewPunchingStand {
             case KillerQueenEntity.SAMURAI -> {return Component.translatable("skins.roundabout.killer_queen.samurai");}
             case KillerQueenEntity.SPIRIT -> {return Component.translatable("skins.roundabout.killer_queen.spirit");}
             case KillerQueenEntity.BETA -> {return Component.translatable("skins.roundabout.killer_queen.beta");}
-            case KillerQueenEntity.WEAKNESS -> {return Component.translatable("skins.roundabout.killer_queen.weakness");}
         }
         return Component.translatable("skins.roundabout.killer_queen.anime");
     }

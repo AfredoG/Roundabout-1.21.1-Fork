@@ -13,6 +13,7 @@ import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.FleshBucketItem;
 import net.hydra.jojomod.item.GlaiveItem;
 import net.hydra.jojomod.item.KnifeItem;
+import net.hydra.jojomod.item.ScissorItem;
 import net.hydra.jojomod.particles.ColorParticleOptions;
 import net.hydra.jojomod.sound.ModSounds;
 import net.hydra.jojomod.stand.powers.PowersCatchTheRainbow;
@@ -291,7 +292,7 @@ public class SeperatedArmEntity extends StandEntity {
                             } else {
                                 chokeTimer--;
                             }
-                            ((LivingEntity) grabbedEntity).addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 2), grabbedEntity);
+                            ((LivingEntity) grabbedEntity).addEffect(new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 10, 1), grabbedEntity);
                         } else {
                             grabbedEntity = null;
                         }
@@ -424,12 +425,12 @@ public class SeperatedArmEntity extends StandEntity {
 
                                     this.setDeltaMovement(0, 0, 0);
 
-
-                                        if (!((Player) user).isCreative()) {
-                                            if (!(this.getMainHandItem().getItem() instanceof FleshBucketItem)) {
-                                                this.getMainHandItem().hurt(1, this.level().getRandom(), null);
-                                            }
-                                        }
+                                    if (user instanceof ServerPlayer SP) {
+                                        this.getMainHandItem().hurt(1, this.level().getRandom(), SP);
+                                    }
+                                    else {
+                                        this.getMainHandItem().hurt(1, this.level().getRandom(), null);
+                                    }
 
                                     Can_activate = false;
                                 }
@@ -443,11 +444,12 @@ public class SeperatedArmEntity extends StandEntity {
                                     this.setDeltaMovement(0, 0, 0);
                                     level.destroyBlock(targetpos, false);
 
-                                        if (!((Player) user).isCreative()) {
-                                            if (!(this.getMainHandItem().getItem() instanceof FleshBucketItem)) {
-                                                this.getMainHandItem().hurt(1, this.level().getRandom(), null);
-                                            }
-                                        }
+                                        if (user instanceof ServerPlayer SP) {
+                                        this.getMainHandItem().hurt(1, this.level().getRandom(), SP);
+                                    }
+                                    else {
+                                        this.getMainHandItem().hurt(1, this.level().getRandom(), null);
+                                    }
 
                                     Can_activate = false;
                                 }
@@ -461,11 +463,12 @@ public class SeperatedArmEntity extends StandEntity {
                                     level.destroyBlock(targetpos, false);
                                     this.setDeltaMovement(0, 0, 0);
 
-                                        if (!((Player) user).isCreative()) {
-                                            if (!(this.getMainHandItem().getItem() instanceof FleshBucketItem)) {
-                                                this.getMainHandItem().hurt(1, this.level().getRandom(), null);
-                                            }
-                                        }
+                                        if (user instanceof ServerPlayer SP) {
+                                        this.getMainHandItem().hurt(1, this.level().getRandom(), SP);
+                                    }
+                                    else {
+                                        this.getMainHandItem().hurt(1, this.level().getRandom(), null);
+                                    }
 
                                     Can_activate = false;
                                 }
@@ -473,7 +476,7 @@ public class SeperatedArmEntity extends StandEntity {
                             }
                         }
 
-                        Can_activate_special = false;
+
                     }doAttack();
                 }
                 attractMobs();
@@ -627,6 +630,7 @@ public class SeperatedArmEntity extends StandEntity {
         }else{
             hasUsedItem = false;
             this.getHeldItem();
+            Can_activate_special = false;
         }
     }
 
@@ -726,11 +730,18 @@ public class SeperatedArmEntity extends StandEntity {
 
                 if(SpinTicks == 0) {
                     if (this.getMainHandItem().isDamageableItem()) {
-                        if(!((Player)user).isCreative()) {
-                            if(!(this.getMainHandItem().getItem() instanceof FleshBucketItem)) {
-                                this.getMainHandItem().hurt(1, this.level().getRandom(), null);
-                            }
+                        if (user instanceof ServerPlayer SP) {
+                            this.getMainHandItem().hurt(1, this.level().getRandom(), SP);
                         }
+                        else {
+                            this.getMainHandItem().hurt(1, this.level().getRandom(), null);
+                        }
+                    }
+                }
+
+                if(item instanceof ScissorItem){
+                    if (MainUtil.getMobBleed(entity)) {
+                        MainUtil.makeBleed(entity, 0, 400, getUser());
                     }
                 }
 

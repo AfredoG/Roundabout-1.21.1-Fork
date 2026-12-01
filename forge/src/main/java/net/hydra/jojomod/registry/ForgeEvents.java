@@ -12,6 +12,7 @@ import net.hydra.jojomod.entity.badCompanyTroops.*;
 import net.hydra.jojomod.entity.mobs.*;
 import net.hydra.jojomod.entity.corpses.*;
 import net.hydra.jojomod.entity.npcs.Aesthetician;
+import net.hydra.jojomod.entity.npcs.SpinMaster;
 import net.hydra.jojomod.entity.npcs.ZombieAesthetician;
 import net.hydra.jojomod.entity.pathfinding.AnubisPossessorEntity;
 import net.hydra.jojomod.entity.pathfinding.CommandDiscPossession;
@@ -131,6 +132,7 @@ public class ForgeEvents {
         event.put(ForgeEntities.GOLD_EXPERIENCE.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.GOLD_EXPERIENCE_REQUIEM.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.GOLD_EXPERIENCE_BETA.get(), StandEntity.createStandAttributes().build());
+        event.put(ForgeEntities.GOLD_EXPERIENCE_REQUIEM_DEIMOS.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.SILVER_CHARIOT.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.SILVER_CHARIOT_PHARAOH.get(), StandEntity.createStandAttributes().build());
         event.put(ForgeEntities.OVA_ENYA.get(), OVAEnyaNPC.createAttributes().build());
@@ -143,6 +145,7 @@ public class ForgeEvents {
         event.put(ForgeEntities.PARALLEL_DIEGO.get(), ParallelDiegoNPC.createAttributes().build());
         event.put(ForgeEntities.JOSUKE_PART_EIGHT.get(), JosukePartEightNPC.createAttributes().build());
         event.put(ForgeEntities.AYA.get(), AyaNPC.createAttributes().build());
+        event.put(ForgeEntities.SPIN_MASTER.get(), SpinMaster.createAttributes().build());
         event.put(ForgeEntities.AESTHETICIAN.get(), Aesthetician.createAttributes().build());
         event.put(ForgeEntities.ZOMBIE_AESTHETICIAN.get(), ZombieAesthetician.createAttributes().build());
         event.put(ForgeEntities.RINGO.get(), RingoNPC.createAttributes().build());
@@ -750,6 +753,8 @@ public class ForgeEvents {
         ModItems.JOTARO_MASK = ForgeItems.JOTARO_MASK.get();
         ModItems.JOTARO_4_MASK = ForgeItems.JOTARO_4_MASK.get();
         ModItems.JOTARO_6_MASK = ForgeItems.JOTARO_6_MASK.get();
+        ModItems.GIORNO_MASK = ForgeItems.GIORNO_MASK.get();
+        ModItems.GIORNO_BOSS_MASK = ForgeItems.GIORNO_BOSS_MASK.get();
         ModItems.DIAVOLO_MASK = ForgeItems.DIAVOLO_MASK.get();
         ModItems.BOSS_MASK = ForgeItems.BOSS_MASK.get();
         ModItems.DOPPIO_MASK = ForgeItems.DOPPIO_MASK.get();
@@ -787,6 +792,7 @@ public class ForgeEvents {
         ModItems.DIEGO_MASK = ForgeItems.DIEGO_MASK.get();
         ModItems.DIEGO_2_MASK = ForgeItems.DIEGO_2_MASK.get();
         ModItems.TIM_MASK = ForgeItems.TIM_MASK.get();
+        ModItems.MAGENTA_MAGENTA_MASK = ForgeItems.MAGENTA_MAGENTA_MASK.get();
         ModItems.OYECOMOVA_MASK = ForgeItems.OYECOMOVA_MASK.get();
         ModItems.ABBACCHIO_MASK = ForgeItems.ABBACCHIO_MASK.get();
         ModItems.SHERIFF_MASK = ForgeItems.SHERIFF_MASK.get();
@@ -825,6 +831,8 @@ public class ForgeEvents {
         ModItems.ZOMBIE_HORSE_THREAD = ForgeItems.ZOMBIE_HORSE_THREAD.get();
         ModItems.ZOMBIE_HORSE_MURAL = ForgeItems.ZOMBIE_HORSE_MURAL.get();
         ModItems.PAINTING_ZOMBIE_HORSE = ForgeItems.PAINTING_ZOMBIE_HORSE.get();
+        ModItems.PAINTING_NAUTILUS_SHELL = ForgeItems.PAINTING_NAUTILUS_SHELL.get();
+        ModItems.STEEL_BALL = ForgeItems.STEEL_BALL.get();
         ModItems.FOG_BLOCK_ITEMS = ForgeCreativeTab.FOG_GROUP.get();
 
      //   ModItems.INTERDIMENSIONAL_KEY = ForgeItems.INTERDIMENSIONAL_KEY.get();
@@ -874,6 +882,9 @@ public class ForgeEvents {
         ModParticles.GOLD_PUNCH_IMPACT_A = ForgeParticles.GOLD_PUNCH_IMPACT_A.get();
         ModParticles.GOLD_PUNCH_IMPACT_B = ForgeParticles.GOLD_PUNCH_IMPACT_B.get();
         ModParticles.GOLD_PUNCH_IMPACT_C = ForgeParticles.GOLD_PUNCH_IMPACT_C.get();
+        ModParticles.REQUIEM_PUNCH_IMPACT_A = ForgeParticles.REQUIEM_PUNCH_IMPACT_A.get();
+        ModParticles.REQUIEM_PUNCH_IMPACT_B = ForgeParticles.REQUIEM_PUNCH_IMPACT_B.get();
+        ModParticles.REQUIEM_PUNCH_IMPACT_C = ForgeParticles.REQUIEM_PUNCH_IMPACT_C.get();
         ModParticles.DISC_STEAL_HIT = ForgeParticles.DISC_STEAL_HIT.get();
         ModParticles.PUNCH_MISS = ForgeParticles.PUNCH_MISS.get();
         ModParticles.BUBBLE_TRAIL = ForgeParticles.BUBBLE_TRAIL.get();
@@ -935,6 +946,7 @@ public class ForgeEvents {
         ModParticles.ROAD_ROLLER_SMOKE = ForgeParticles.ROAD_ROLLER_SMOKE.get();
         ModParticles.TUSK_HOLE = ForgeParticles.TUSK_HOLE.get();
         ModParticles.GOLDEN_SPIRAL = ForgeParticles.GOLDEN_SPIRAL.get();
+        ModParticles.INFINITE_SPIN = ForgeParticles.INFINITE_SPIN.get();
         ModParticles.KILLER_QUEEN_EXPLOSION = ForgeParticles.KILLER_QUEEN_EXPLOSION.get();
         ModParticles.TOOTH = ForgeParticles.TOOTH.get();
         ModParticles.BLACK_SABBATH_MOVING_RIPPLE = ForgeParticles.BLACK_SABBATH_MOVING_RIPPLE.get();
@@ -952,6 +964,13 @@ public class ForgeEvents {
         ModParticles.PUZZLE_PARTICLE = ForgeParticles.PUZZLE_PARTICLE.get();
         ModParticles.VITAL_ESSENCE = ForgeParticles.VITAL_ESSENCE.get();
         ModParticles.GE_WAVE = ForgeParticles.GE_WAVE.get();
+        ModParticles.GOLDEN_CLOUD = ForgeParticles.GOLDEN_CLOUD.get();
+        ModParticles.GOLDEN_CLOUD_SMALL_A = ForgeParticles.GOLDEN_CLOUD_SMALL_A.get();
+        ModParticles.GOLDEN_CLOUD_SMALL_B = ForgeParticles.GOLDEN_CLOUD_SMALL_B.get();
+        ModParticles.GOLDEN_CLOUD_SMALL_C = ForgeParticles.GOLDEN_CLOUD_SMALL_C.get();
+        ModParticles.GOLDEN_CLOUD_SMALL_D = ForgeParticles.GOLDEN_CLOUD_SMALL_D.get();
+        ModParticles.GE_SKIN_CRACK = ForgeParticles.GE_SKIN_CRACK.get();
+        ModParticles.REQUIEM_FLARE = ForgeParticles.REQUIEM_FLARE.get();
         ModParticles.AUTUMN_LEAVES = ForgeParticles.AUTUMN_LEAVES.get();
         ModParticles.GINKGO_LEAVES = ForgeParticles.GINKGO_LEAVES.get();
         ModParticles.RAIN_BUBBLE = ForgeParticles.RAIN_BUBBLE.get();
@@ -1002,6 +1021,8 @@ public class ForgeEvents {
         ModEntities.BIRTH_OF_VENUS_PAINTING = ForgeEntities.BIRTH_OF_VENUS_PAINTING.get();
         ModEntities.ZOMBIE_HORSE_MURAL = ForgeEntities.ZOMBIE_HORSE_MURAL.get();
         ModEntities.ZOMBIE_HORSE_PAINTING = ForgeEntities.ZOMBIE_HORSE_PAINTING.get();
+        ModEntities.NAUTILUS_SHELL_PAINTING = ForgeEntities.NAUTILUS_SHELL_PAINTING.get();
+        ModEntities.SPIN_MASTER = ForgeEntities.SPIN_MASTER.get();
         ModEntities.THE_WORLD = ForgeEntities.THE_WORLD.get();
         ModEntities.THE_WORLD_ULTIMATE = ForgeEntities.THE_WORLD_ULTIMATE.get();
         ModEntities.KING_CRIMSON = ForgeEntities.KING_CRIMSON.get();
@@ -1078,6 +1099,7 @@ public class ForgeEvents {
         ModEntities.GOLD_EXPERIENCE = ForgeEntities.GOLD_EXPERIENCE.get();
         ModEntities.GOLD_EXPERIENCE_REQUIEM = ForgeEntities.GOLD_EXPERIENCE_REQUIEM.get();
         ModEntities.GOLD_EXPERIENCE_BETA = ForgeEntities.GOLD_EXPERIENCE_BETA.get();
+        ModEntities.GOLD_EXPERIENCE_REQUIEM_DEIMOS = ForgeEntities.GOLD_EXPERIENCE_REQUIEM_DEIMOS.get();
         ModEntities.GE_BRAMBLE = ForgeEntities.GE_BRAMBLE.get();
         ModEntities.GE_THORN = ForgeEntities.GE_THORN.get();
         ModEntities.GE_BAT = ForgeEntities.GE_BAT.get();
@@ -1106,6 +1128,7 @@ public class ForgeEvents {
         ModEntities.STEP_RULE = ForgeEntities.STEP_RULE.get();
         ModEntities.METALLICA_KNIFE = ForgeEntities.METALLICA_KNIFE.get();
         ModEntities.RATT_DART = ForgeEntities.RATT_DART.get();
+        ModEntities.BAD_COMPANY_TANK_MISSEL_ENTITY = ForgeEntities.BAD_COMPANY_TANK_MISSEL_ENTITY.get();
         ModEntities.POISON_LLAMA_SPIT = ForgeEntities.POISON_LLAMA_SPIT.get();
         ModEntities.THROWN_MATCH = ForgeEntities.THROWN_MATCH.get();
         ModEntities.STRAY_CAT_AIRBUBBLE = ForgeEntities.STRAY_CAT_AIRBUBBLE.get();

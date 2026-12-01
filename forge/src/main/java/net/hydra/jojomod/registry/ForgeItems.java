@@ -529,6 +529,9 @@ public class ForgeItems {
     public static final RegistryObject<Item> PAINTING_BIRTH_OF_VENUS = addToBuildingTab(ITEMS.register("painting_venus",
             () -> new BirthOfVenusPaintingItem(new Item.Properties().stacksTo(1))
     ));
+    public static final RegistryObject<Item> PAINTING_NAUTILUS_SHELL = addToWIPTab(ITEMS.register("nautilus_shell_painting",
+            () -> new NautilusShellPaintingItem(new Item.Properties().stacksTo(1))
+    ));
     public static final RegistryObject<BlockItem> GODDESS_STATUE_ITEM = addToBuildingTab(ITEMS.register("goddess_statue",
             () -> new BlockItem(ForgeBlocks.GODDESS_STATUE_BLOCK.get(),
                     new Item.Properties().stacksTo(1)
@@ -711,8 +714,6 @@ public class ForgeItems {
     public static final RegistryObject<Item> AJA = addToTab(ITEMS.register("aja",
             () -> new Item(new Item.Properties())));
 
-    public static final RegistryObject<Item> FANCY_LIGHTER = addToWIPTab(ITEMS.register("fancy_lighter_block",
-            () -> new FancyLighterItem(ForgeBlocks.FANCY_LIGHTER_BLOCK.get(), new Item.Properties().stacksTo(1))));
     public static final RegistryObject<Item> ULTRAVIOLET_BLASTER = addToTab(ITEMS.register("ultraviolet_blaster",
             () -> new UltravioletBlasterItem(new Item.Properties().stacksTo(1).durability(UltravioletBlasterItem.durability))));
     public static final RegistryObject<Item> WALL_STREET_SIGN_DIO_BLOCK_ITEM = addToBuildingTab(ITEMS.register("wall_street_sign_dio",
@@ -754,6 +755,8 @@ public class ForgeItems {
             () -> new BlockItem(ForgeBlocks.WALL_LANTERN.get(),
                     new Item.Properties()
             )));
+    public static final RegistryObject<Item> FANCY_LIGHTER = addToBuildingTab(ITEMS.register("fancy_lighter_block",
+            () -> new FancyLighterItem(ForgeBlocks.FANCY_LIGHTER_BLOCK.get(), new Item.Properties().stacksTo(1))));
     public static final RegistryObject<Item> GLASS_DOOR = addToBuildingTab(ITEMS.register("glass_door",
             () -> new BlockItem(ForgeBlocks.GLASS_DOOR.get(),
                     new Item.Properties()
@@ -999,17 +1002,17 @@ public class ForgeItems {
 
     public static final RegistryObject<Item> STAND_DISC_ACHTUNG = addToDiscTab(ITEMS.register("achtung_baby_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersAchtungBaby(null))));
+    public static final RegistryObject<Item> STAND_DISC_BLACK_SABBATH = addToDiscTab(ITEMS.register("black_sabbath_disc",
+            () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersBlackSabbath(null))));
     public static final RegistryObject<Item> STAND_DISC_MANHATTAN_TRANSFER = addToDiscTab(ITEMS.register("manhattan_transfer_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersManhattanTransfer(null))));
-    public static final RegistryObject<Item> STAND_DISC_BLACK_SABBATH = addToWIPTab(ITEMS.register("black_sabbath_disc",
-            () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersBlackSabbath(null))));
     public static final RegistryObject<Item> STAND_DISC_SURVIVOR = addToDiscTab(ITEMS.register("survivor_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersSurvivor(null))));
     public static final RegistryObject<Item> STAND_DISC_HEY_YA = addToDiscTab(ITEMS.register("hey_ya_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersHeyYa(null))));
     public static final RegistryObject<Item> STAND_DISC_MANDOM = addToDiscTab(ITEMS.register("mandom_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersMandom(null))));
-    public static final RegistryObject<Item> STAND_DISC_CENTURY_BOY = addToWIPTab(ITEMS.register("20th_century_boy_disc",
+    public static final RegistryObject<Item> STAND_DISC_CENTURY_BOY = addToDiscTab(ITEMS.register("20th_century_boy_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new Powers20thCenturyBoy(null))));
 
     public static final RegistryObject<Item> STAND_DISC_CALIFORNIA_KING_BED = addToDiscTab(ITEMS.register("california_king_bed_disc",
@@ -1105,6 +1108,10 @@ public class ForgeItems {
             () -> new MaskItem(new Item.Properties().stacksTo(1), new GhiaccioVisage(null))));
     public static final RegistryObject<Item> CIOCCOLATA_MASK = addToTab(ITEMS.register("cioccolata_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new CioccolataVisage(null))));
+    public static final RegistryObject<Item> GIORNO_MASK = addToWIPTab(ITEMS.register("giorno_mask",
+            () -> new MaskItem(new Item.Properties().stacksTo(1), new GiornoVisage(null))));
+    public static final RegistryObject<Item> GIORNO_BOSS_MASK = addToWIPTab(ITEMS.register("giorno_boss_mask",
+            () -> new MaskItem(new Item.Properties().stacksTo(1), new GiornoBossVisage(null))));
     public static final RegistryObject<Item> BOSS_MASK = addToTab(ITEMS.register("boss_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new BossVisage(null))));
     public static final RegistryObject<Item> DIAVOLO_MASK = addToTab(ITEMS.register("diavolo_mask",
@@ -1143,6 +1150,8 @@ public class ForgeItems {
             () -> new MaskItem(new Item.Properties().stacksTo(1), new OyecomovaVisage(null))));
     public static final RegistryObject<Item> TIM_MASK = addToTab(ITEMS.register("tim_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new TimVisage(null))));
+    public static final RegistryObject<Item> MAGENTA_MAGENTA_MASK = addToTab(ITEMS.register("magenta_magenta_mask",
+            () -> new MaskItem(new Item.Properties().stacksTo(1), new MagentaMagentaVisage(null))));
     public static final RegistryObject<Item> SHERIFF_MASK = addToTab(ITEMS.register("sheriff_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new SheriffVisage(null))));
     public static final RegistryObject<Item> RINGO_MASK = addToTab(ITEMS.register("ringo_mask",
@@ -1254,6 +1263,9 @@ public class ForgeItems {
             () -> new ZombieHorseMuralItem(new Item.Properties().stacksTo(1))));
     public static final RegistryObject<Item> PAINTING_ZOMBIE_HORSE = addToWIPTab(ITEMS.register("zombie_horse_painting_item",
             () -> new ZombieHorsePaintingItem(new Item.Properties().stacksTo(1))));
+
+    public static final RegistryObject<Item> STEEL_BALL = addToWIPTab(ITEMS.register("steel_ball",
+            () -> new SteelBallItem(new Item.Properties().stacksTo(1))));
 
     public static final RegistryObject<BlockItem> GAMBLING_TABLE_ITEM = addToWIPTab(ITEMS.register("gambling_table",
             () -> new BlockItem(ForgeBlocks.GAMBLING_TABLE.get(), new Item.Properties())));

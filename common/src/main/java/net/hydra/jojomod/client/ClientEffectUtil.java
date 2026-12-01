@@ -7,6 +7,7 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.Tesselator;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.blaze3d.vertex.VertexFormat;
+import net.hydra.jojomod.access.ITrailedEntity;
 import net.hydra.jojomod.event.TerrainFragments;
 import net.hydra.jojomod.event.powers.TimeStop;
 import net.hydra.jojomod.util.config.ConfigManager;
@@ -22,6 +23,7 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.util.Mth;
 import net.minecraft.util.RandomSource;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.RenderShape;
@@ -35,6 +37,8 @@ import java.util.*;
 import org.joml.Matrix4f;
 
 public class ClientEffectUtil {
+    public static final List<TrailRenderer.LingeringTrail> lingeringTrails = new ArrayList<>();
+
     public static void spawnTerrainFragment(LocalPlayer player) {
         if (ConfigManager.getClientConfig() != null && ConfigManager.getClientConfig().generalSettings != null &&
                 !ConfigManager.getClientConfig().generalSettings.timeEraseBlocks){
@@ -300,5 +304,56 @@ public class ClientEffectUtil {
         RenderSystem.lineWidth(1.0F);
         RenderSystem.enableDepthTest();
         poseStack.popPose();
+    }
+
+    public static void detachTrail(Entity entity, List<Vec3> points, int maxAge) {
+        if (entity instanceof ITrailedEntity trailed && !trailed.roundabout$shouldRecordTrail()) return;
+        if (points == null || points.size() < 2 || maxAge <= 0) return;
+        int light = LevelRenderer.getLightColor(entity.level(), entity.blockPosition());
+        TrailRenderer.Settings settings = TrailRenderer.getSettingsFor(entity);
+        lingeringTrails.add(new TrailRenderer.LingeringTrail(new ArrayList<>(points), settings, light, maxAge));
+    }
+
+    public static void updateLingeringTrails() {
+        if (lingeringTrails.isEmpty()) return;
+
+        Iterator<TrailRenderer.LingeringTrail> it = lingeringTrails.iterator();
+        while (it.hasNext()) {
+            TrailRenderer.LingeringTrail trail = it.next();
+            if (!trail.points.isEmpty()) {
+                trail.points.remove(0);
+            }
+            if (trail.points.size() < 2) {
+                it.remove();
+            }
+        }
+    }
+
+    public static void renderLingeringTrails(
+            PoseStack poseStack,
+            MultiBufferSource buffer,
+            Camera camera,
+            float partialTick
+    ) {
+        if (lingeringTrails.isEmpty()) return;
+
+        Vec3 cameraPos = camera.getPosition();
+        for (TrailRenderer.LingeringTrail trail : lingeringTrails) {
+            poseStack.pushPose();
+            TrailRenderer.drawTrailRaw(
+                    cameraPos,
+                    trail.points,
+                    poseStack.last(),
+                    trail.packedLight,
+                    0.0f,
+                    trail.settings,
+                    buffer
+            );
+            poseStack.popPose();
+        }
+
+        if (buffer instanceof MultiBufferSource.BufferSource bufferSource) {
+            bufferSource.endBatch(ModRenderTypes.TRAIL_RENDER_TYPE);
+        }
     }
 }

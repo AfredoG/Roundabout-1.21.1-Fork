@@ -16,10 +16,17 @@ public class GoldExperienceBaseRenderer extends StandRenderer<GoldExperienceEnti
     public static final ResourceLocation DIAMOND = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/diamond.png");
     public static final ResourceLocation GUARD = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/guard.png");
     public static final ResourceLocation PS2 = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/ps2.png");
+    public static final ResourceLocation DEIMOS = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/deimos.png");
+    public static final ResourceLocation MANGA = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/manga.png");
+    public static final ResourceLocation AGOGO = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/agogo.png");
+    public static final ResourceLocation JOJOVELLER = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/jojoveller.png");
+    public static final ResourceLocation TITLE_PAGE = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/title_page.png");
+    public static final ResourceLocation CATERPILLAR = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/caterpillar.png");
+    //public static final ResourceLocation YELLOW_EVENT = new ResourceLocation(Roundabout.MOD_ID, "textures/stand/gold_experience/yellow_event.png");
 
     public GoldExperienceBaseRenderer(EntityRendererProvider.Context context, StandModel<GoldExperienceEntity> entityModel, float f) {
         super(context, entityModel, f);
-        this.addLayer(new GoldExperienceLifePunchLayer(this));
+        this.addLayer(new GoldExperienceLifePunchLayer<>(this));
         this.addLayer(new GoldExperienceCrackLayer(this));
         this.addLayer(new GoldExperienceEyeLayer<>(this, this));
         this.addLayer(new StandArrowHeldItemLayer<>(this, context.getItemInHandRenderer()));
@@ -38,6 +45,27 @@ public class GoldExperienceBaseRenderer extends StandRenderer<GoldExperienceEnti
         if (bt == GoldExperienceEntity.PS2) {
             return PS2;
         }
+        if (bt == GoldExperienceEntity.DEIMOS) {
+            return DEIMOS;
+        }
+        if (bt == GoldExperienceEntity.MANGA) {
+            return MANGA;
+        }
+        if (bt == GoldExperienceEntity.AGOGO) {
+            return AGOGO;
+        }
+        if (bt == GoldExperienceEntity.JOJOVELLER) {
+            return JOJOVELLER;
+        }
+        if (bt == GoldExperienceEntity.TITLE_PAGE) {
+            return TITLE_PAGE;
+        }
+        if (bt == GoldExperienceEntity.CATERPILLAR) {
+            return CATERPILLAR;
+        }
+        /*if (bt == GoldExperienceEntity.YELLOW_EVENT) {
+            return YELLOW_EVENT;
+        }*/
         return PART_5;
     }
 

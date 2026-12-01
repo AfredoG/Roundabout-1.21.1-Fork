@@ -319,6 +319,10 @@ public class StandIcons {
             "textures/gui/icons/catch_the_rainbow/full_dodge.png");
     public static final ResourceLocation CATCH_THE_RAINBOW_BARRIER = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/catch_the_rainbow/barrier.png");
+    public static final ResourceLocation CATCH_THE_RAINBOW_BARRIER_FOLLOW = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/catch_the_rainbow/barrier_follow.png");
+    public static final ResourceLocation CATCH_THE_RAINBOW_BARRIER_DELETE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/catch_the_rainbow/barrier_delete.png");
     public static final ResourceLocation CATCH_THE_RAINBOW_PASSIVES = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/catch_the_rainbow/passives.png");
     public static final ResourceLocation CATCH_THE_RAINBOW_LIFE_CLUTCH = new ResourceLocation(Roundabout.MOD_ID,
@@ -549,6 +553,8 @@ public class StandIcons {
             "textures/gui/icons/bad_company/pilot_mode_exit.png");
     public static final ResourceLocation BAD_COMPANY_TACTICAL_OPTIONS = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/bad_company/tactical_options.png");
+    public static final ResourceLocation BAD_COMPANY_AMMUNITION = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/bad_company/recharge.png");
 
     public static final ResourceLocation PLANET_WAVES_METEOR_SHOWER = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/planet_waves/meteor_shower.png");
@@ -903,6 +909,10 @@ public class StandIcons {
             "textures/gui/icons/manhattan_transfer/manhattan_damage_boost.png");
     public static final ResourceLocation MANHATTAN_DODGE = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/manhattan_transfer/manhattan_dash.png");
+    public static final ResourceLocation CURSOR_FOLLOWING_OFF = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/manhattan_transfer/cursor_following_off.png");
+    public static final ResourceLocation CURSOR_FOLLOWING_ON = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/manhattan_transfer/cursor_following_on.png");
 
     public static final ResourceLocation BITE_FINGERS_POLPO = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/black_sabbath/finger_bite_polpo.png");
@@ -1262,8 +1272,17 @@ public class StandIcons {
             "textures/gui/icons/gold_experience/punch.png");
     public static final ResourceLocation GOLD_EXPERIENCE_REQUIEM = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/gold_experience/requiem.png");
+    public static final ResourceLocation GOLD_EXPERIENCE_GROUND_BARRAGE = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/gold_experience/ground_barrage.png");
 
     // gold experience icons end
+
+    // spin icons start
+
+    public static final ResourceLocation SPIN_PLACEHOLDER = new ResourceLocation(Roundabout.MOD_ID,
+            "textures/gui/icons/powers/spin/placeholder.png");
+
+    // spin icons end
 
     public static final ResourceLocation EMPEROR_SPEED_UP = new ResourceLocation(Roundabout.MOD_ID,
             "textures/gui/icons/emperor/emperor_speed_up.png");

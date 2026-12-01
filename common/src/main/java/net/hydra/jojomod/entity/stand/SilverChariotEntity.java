@@ -333,20 +333,25 @@ public class SilverChariotEntity extends FollowingStandEntity {
         boolean selfCarryMode = this.isSelfCarryModeActive();
 
         if (this.getUser() != null) {
+            if (animationState != BARRAGE) {
+                this.scHideRapiers.startIfStopped(this.tickCount);
+            } else {
+                this.scHideRapiers.stop();
+            }
             if (animationState == BARRAGE) {
                 if (isRightHanded) {
                     this.scRightBarrage.startIfStopped(this.tickCount);
                 } else {
                     this.scLeftBarrage.startIfStopped(this.tickCount);
                 }
-                this.scHideRapiers.stop();
+                // this.scHideRapiers.stop();
             } else {
                 if (isRightHanded) {
                     this.scRightBarrage.stop();
                 } else {
                     this.scLeftBarrage.stop();
                 }
-                this.scHideRapiers.startIfStopped(this.tickCount);
+                // this.scHideRapiers.startIfStopped(this.tickCount);
             }
             if (animationState == MINING_BARRAGE) {
                 if (isRightHanded) {
@@ -1114,6 +1119,14 @@ public class SilverChariotEntity extends FollowingStandEntity {
         if (!isControlModeActive() || !isAlive() || isRemoved()) return false;
         LivingEntity user = getUser();
         return user != null && user.canBeSeenAsEnemy();
+    }
+
+    @Override
+    protected float getStandingEyeHeight(Pose $$0, EntityDimensions $$1) {
+        if (isRemoteControlled()) {
+            return 1.62F;
+        }
+        return super.getStandingEyeHeight($$0, $$1);
     }
 
     @Override

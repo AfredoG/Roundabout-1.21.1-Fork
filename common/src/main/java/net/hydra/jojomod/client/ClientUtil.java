@@ -18,11 +18,11 @@ import net.hydra.jojomod.entity.TickableSoundInstances.RoadRollerAmbientSound;
 import net.hydra.jojomod.entity.TickableSoundInstances.RoadRollerExplosionSound;
 import net.hydra.jojomod.entity.TickableSoundInstances.RoadRollerMixingSound;
 import net.hydra.jojomod.entity.TimeSkipSnapshot;
+import net.hydra.jojomod.entity.badCompanyTroops.BCTroop;
 import net.hydra.jojomod.entity.pathfinding.AnubisPossessorEntity;
 import net.hydra.jojomod.entity.projectile.*;
 import net.hydra.jojomod.entity.stand.BlackSabbathEntity;
 import net.hydra.jojomod.entity.stand.FollowingStandEntity;
-import net.hydra.jojomod.entity.stand.StarPlatinumEntity;
 import net.hydra.jojomod.entity.substand.LifeTrackerEntity;
 import net.hydra.jojomod.entity.substand.MoldSporesEntity;
 import net.hydra.jojomod.entity.substand.SeperatedArmEntity;
@@ -196,6 +196,7 @@ public class ClientUtil {
             }
         }
         ClientEffectUtil.updateTerrainFragments();
+        ClientEffectUtil.updateLingeringTrails();
         if (bitesTheDustTicker > -1){
             bitesTheDustTicker++;
             if (bitesTheDustTicker > 8){
@@ -244,7 +245,7 @@ public class ClientUtil {
                 }
             }
             if (rtzTicks > -1) {
-                if (pl instanceof LocalPlayer lp) {
+                if (pl instanceof LocalPlayer lp && !rtzSkyboxOnlyUser) {
                     applyRTZClientDrag(lp, 0.0F);
                     if (rtzTicks >= 6) {
                         Vec3 currentPos = lp.position();
@@ -269,6 +270,7 @@ public class ClientUtil {
                         lp.noPhysics = false;
                     }
                     rtzTicks = -1;
+                    rtzSkyboxOnlyUser = false;
                     rtzStartPos = null;
                     rtzEndPos = null;
                     lastRTZAfterimagePos = null;
@@ -789,10 +791,11 @@ public class ClientUtil {
                     /**Read in Sent config*/
                     int entId = (int) vargs[0];
                     byte soundID = (byte) vargs[1];
+                    boolean isVoice = (boolean) vargs[2];
                     Entity User = player.level().getEntity(entId);
                     if (User instanceof LivingEntity){
                         if (!PowerTypes.isInADifferentExistenceNoTE(User,player)){
-                            ((StandUserClient) User).roundabout$clientQueSound(soundID);
+                            ((StandUserClient) User).roundabout$clientQueSound(soundID, isVoice);
                         }
                     }
                 } else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.StopSound.value)) {
@@ -1165,7 +1168,11 @@ public class ClientUtil {
                 else if (message.equals(ServerToClientPackets.S2CPackets.MESSAGES.KnAddItemContainer.value)) {
                     BlockPos pos = (BlockPos) vargs[0];
                     BlockPos pos2 = (BlockPos) vargs[1];
+                    boolean highlightThroughWalls = (boolean) vargs[2];
                     if (((StandUser) player).roundabout$getStandPowers() instanceof PowersKingNothing pkn) {
+                        if (pos.equals(pos2)) {
+                            pkn.addItemBlockPos(pos, highlightThroughWalls);
+                        }
                         pkn.addItemBlockPos(pos, pos2);
                     }
                 }
@@ -1362,6 +1369,11 @@ public class ClientUtil {
             if (((StandUser) player).roundabout$getStandPowers() instanceof PowersKingNothing kn) {
                 kn.setMemorizedScent(BuiltInRegistries.ENTITY_TYPE.byId(data));
             }
+        } else if (context == PacketDataIndex.S2C_TUSK_DEATH_TARGET_SYNC) {
+            if (((StandUser) player).roundabout$getStandPowers() instanceof PowersTusk PT) {
+                Roundabout.LOGGER.info(""+player.level().getEntity(data));
+                PT.deathTarget = player.level().getEntity(data);
+            }
         }
     }
     public static void handleDoubleIntPacketS2C(Player player, int data, int data2, byte context) {
@@ -1387,6 +1399,13 @@ public class ClientUtil {
             }
         } else if (context == PacketDataIndex.S2C_HALLUCINATION_INDICATOR) {
             HallucinationIndicatorRenderer.update(data, data2);
+        } else if (context == PacketDataIndex.S2C_BAD_COMPANY_RELOAD) {
+            if (((StandUser)player).roundabout$getStandPowers() instanceof PowersBadCompany BC) {
+                Entity target = player.level().getEntity(data);
+                if (target instanceof BCTroop Troop) {
+                    Troop.setRechargingClient(data2 == 1);
+                }
+            }
         }
     }
 
@@ -1417,7 +1436,9 @@ public class ClientUtil {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null) {
             if (((StandUser) player).roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PSC.isPiloting()) {
-                return false;
+                if (ClientNetworking.getAppropriateConfig().silverChariotSettings.silverChariotControlModeEntityRendering) {
+                    return false;
+                }
             }
         }
         return true;
@@ -1898,6 +1919,7 @@ public class ClientUtil {
     }
     public static void openTroopSelectionScreen(){Minecraft.getInstance().setScreen(new TroopSelectScreen());}
     public static void openTroopTacticsScreen(){Minecraft.getInstance().setScreen(new TroopTacticsScreen());}
+    public static void openBadCompanyDefenseScreen(){Minecraft.getInstance().setScreen(new BadCompanyDefenseScreen());}
 
     //Diver Down UI start
     public static void openWorkbenchSelect() {Minecraft.getInstance().setScreen(new DiverDownWorkbenchSelect());}
@@ -2037,7 +2059,7 @@ public class ClientUtil {
         LocalPlayer player = Minecraft.getInstance().player;
         if (player != null) {
             Entity User = player.level().getEntity(startPlayerID);
-            ((StandUserClient) User).roundabout$clientQueSound(soundQue);
+            ((StandUserClient) User).roundabout$clientQueSound(soundQue, false);
         }
     }
 
@@ -3057,8 +3079,27 @@ public class ClientUtil {
     public static boolean isUnderRTZ() {
         return rtzTicks > -1;
     }
+    public static boolean rtzSkyboxOnlyUser = false;
 
     public static void startRTZClient(Vec3 startPos, Vec3 endPos, float startYaw, float startPitch, float endYaw, float endPitch) {
+        LocalPlayer player = Minecraft.getInstance().player;
+        if (player != null && ((StandUser) player).roundabout$getStandPowers() instanceof PowersGER) {
+            if (!ConfigManager.getClientConfig().goldExperienceSettings.showRTZSkyboxUser) {
+                return;
+            }
+            double rand = Math.random();
+            if (rand > 0.1) {
+                playSound(ModSounds.RETURN_TO_ZERO_EVENT, player, 1.0F, 1.0F);
+            }
+            playSound(ModSounds.RETURN_TO_ZERO_REWIND_EVENT, player, 1.0F, 1.0F);
+            rtzSkyboxOnlyUser = true;
+            rtzTicks = 0;
+            rtzStartPos = null;
+            rtzEndPos = null;
+            return;
+        }
+
+        rtzSkyboxOnlyUser = false;
         rtzTicks = 0;
         rtzStartPos = startPos;
         rtzEndPos = endPos;
@@ -3067,7 +3108,6 @@ public class ClientUtil {
         rtzEndYaw = endYaw;
         rtzEndPitch = endPitch;
 
-        LocalPlayer player = Minecraft.getInstance().player;
         if (player != null && startPos != null) {
             double rand = Math.random();
             if (rand > 0.25) {
@@ -3152,6 +3192,25 @@ public class ClientUtil {
             this.spinZ = spinZ;
             this.packedLight = packedLight;
         }
+    }
+
+    public static boolean getKeyUpIsDown(){
+        return Minecraft.getInstance().options.keyUp.isDown();
+    }
+    public static boolean getKeyDownIsDown(){
+        return Minecraft.getInstance().options.keyDown.isDown();
+    }
+    public static boolean getKeyLeftIsDown(){
+        return Minecraft.getInstance().options.keyLeft.isDown();
+    }
+    public static boolean getKeyRightIsDown(){
+        return Minecraft.getInstance().options.keyRight.isDown();
+    }
+    public static boolean getKeyShiftIsDown(){
+        return Minecraft.getInstance().options.keyShift.isDown();
+    }
+    public static boolean getKeyJumpIsDown(){
+        return Minecraft.getInstance().options.keyJump.isDown();
     }
 
     public static final List<RTZBlockFragment> rtzBlockFragments = new ArrayList<>();

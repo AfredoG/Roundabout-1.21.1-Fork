@@ -7,6 +7,7 @@ import net.hydra.jojomod.entity.gold_experience.*;
 import net.hydra.jojomod.entity.mobs.*;
 import net.hydra.jojomod.entity.corpses.*;
 import net.hydra.jojomod.entity.npcs.Aesthetician;
+import net.hydra.jojomod.entity.npcs.SpinMaster;
 import net.hydra.jojomod.entity.npcs.ZombieAesthetician;
 import net.hydra.jojomod.entity.objects.*;
 import net.hydra.jojomod.entity.paintings.*;
@@ -340,10 +341,20 @@ public class ForgeEntities {
                     EntityType.Builder.of(ZombieHorsePainting::new, MobCategory.MISC).sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).clientTrackingRange(10).
                             build(new ResourceLocation(Roundabout.MOD_ID, "zombie_horse_painting").toString())
             );
+    public static final RegistryObject<EntityType<NautilusShellPainting>> NAUTILUS_SHELL_PAINTING =
+            ENTITY_TYPES.register("nautilus_shell_painting", () ->
+                    EntityType.Builder.of(NautilusShellPainting::new, MobCategory.MISC).sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).clientTrackingRange(10).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "nautilus_shell_painting").toString())
+            );
+    public static final RegistryObject<EntityType<SpinMaster>> SPIN_MASTER =
+            ENTITY_TYPES.register("spin_master", () ->
+                    EntityType.Builder.of(SpinMaster::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(10).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "spin_master").toString())
+            );
     public static final RegistryObject<EntityType<ZombieHorseMural>> ZOMBIE_HORSE_MURAL =
             ENTITY_TYPES.register("zombie_horse_mural", () ->
                     EntityType.Builder.of(ZombieHorseMural::new, MobCategory.MISC).sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).clientTrackingRange(10).
-                            build(new ResourceLocation(Roundabout.MOD_ID, "zombei_horse_mural").toString())
+                            build(new ResourceLocation(Roundabout.MOD_ID, "zombie_horse_mural").toString())
             );
 
     public static final RegistryObject<EntityType<TheWorldEntity>> THE_WORLD =
@@ -777,6 +788,12 @@ public class ForgeEntities {
                             .clientTrackingRange(14)
                             .build(new ResourceLocation(Roundabout.MOD_ID, "gold_experience_beta").toString())
             );
+    public static final RegistryObject<EntityType<GoldExperienceRequiemDeimosEntity>> GOLD_EXPERIENCE_REQUIEM_DEIMOS =
+            ENTITY_TYPES.register("gold_experience_requiem_deimos", () ->
+                    EntityType.Builder.of(GoldExperienceRequiemDeimosEntity::new, MobCategory.MISC).sized(0.75f, 2.05f).
+                            clientTrackingRange(14).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "gold_experience_requiem_deimos").toString())
+            );
     public static final RegistryObject<EntityType<GEBrambleEntity>> GE_BRAMBLE = ENTITY_TYPES.register("ge_bramble",
             () -> EntityType.Builder.<GEBrambleEntity>of(GEBrambleEntity::new, MobCategory.MISC)
                     .sized(0.8f, 1.8f)
@@ -925,6 +942,12 @@ public class ForgeEntities {
                     EntityType.Builder.<RattDartEntity>of(RattDartEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).
                             clientTrackingRange(10).
                             build(new ResourceLocation(Roundabout.MOD_ID, "ratt_dart").toString())
+            );
+    public static final RegistryObject<EntityType<BadCompanyTankMisselEntity>> BAD_COMPANY_TANK_MISSEL_ENTITY =
+            ENTITY_TYPES.register("bad_company_tank_missel", () ->
+                    EntityType.Builder.<BadCompanyTankMisselEntity>of(BadCompanyTankMisselEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).
+                            clientTrackingRange(10).
+                            build(new ResourceLocation(Roundabout.MOD_ID, "bad_company_tank_missel").toString())
             );
     public static final RegistryObject<EntityType<PoisonLlamaSpit>> POISON_LLAMA_SPIT =
             ENTITY_TYPES.register("poison_llama_spit", () ->

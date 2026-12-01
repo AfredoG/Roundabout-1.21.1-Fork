@@ -601,12 +601,6 @@
       "roundabout:return_to_zero_rewind"
     ]
   },
-  "summon_king_crimson": {
-    "subtitle": "sounds.roundabout.summon_king_crimson",
-    "sounds": [
-      "roundabout:summon_king_crimson"
-    ]
-  },
   "ger_barrage": {
     "subtitle": "sounds.roundabout.stand_barrage_hit",
     "sounds": [
@@ -624,6 +618,33 @@
     "subtitle": "sounds.roundabout.the_world_muda",
     "sounds": [
       "roundabout:requiem_muda"
+    ]
+  },
+  "ge_ps2_muda_rush": {
+    "subtitle": "sounds.roundabout.the_world_muda",
+    "sounds": [
+      "roundabout:ge_ps2_rush_1",
+      "roundabout:ge_ps2_rush_2"
+    ]
+  },
+  "ge_ps2_muda": {
+    "subtitle": "sounds.roundabout.the_world_muda",
+    "sounds": [
+      "roundabout:ge_ps2_muda_1",
+      "roundabout:ge_ps2_muda_2",
+      "roundabout:ge_ps2_muda_3"
+    ]
+  },
+  "rtz_short": {
+    "subtitle": "sounds.roundabout.return_to_zero",
+    "sounds": [
+      "roundabout:rtz_short"
+    ]
+  },
+  "summon_king_crimson": {
+    "subtitle": "sounds.roundabout.summon_king_crimson",
+    "sounds": [
+      "roundabout:summon_king_crimson"
     ]
   },
   "king_crimson_impale": {
@@ -4992,6 +5013,12 @@
       "roundabout:silver_chariot_rapier_slash"
     ]
   },
+  "silver_chariot_rapier_slash_entity_hit": {
+    "subtitle": "sounds.roundabout.silver_chariot_rapier_slash_entity_hit",
+    "sounds": [
+      "roundabout:silver_chariot_rapier_slash_entity_hit"
+    ]
+  },
   "silver_chariot_rapier_shot": {
     "subtitle": "sounds.roundabout.silver_chariot_rapier_shot",
     "sounds": [
@@ -5104,6 +5131,33 @@
     "subtitle": "sounds.roundabout.silver_chariot_rebound",
     "sounds": [
       "roundabout:silver_chariot_rebound"
+    ]
+  },
+  "silver_chariot_whiff_1": {
+    "subtitle": "sounds.roundabout.silver_chariot_whiff_1",
+    "sounds": [
+      "roundabout:silver_chariot_whiff_1"
+    ]
+  },
+  "silver_chariot_whiff_2": {
+    "subtitle": "sounds.roundabout.silver_chariot_whiff_2",
+    "sounds": [
+      "roundabout:silver_chariot_whiff_2"
+    ]
+  },
+  "bc_soldier_shot": {
+    "subtitle" : "sounds.roundabout.bc_soldier_shot",
+    "sounds": [
+      "roundabout:bc_shot1",
+      "roundabout:bc_shot2",
+      "roundabout:bc_shot3",
+      "roundabout:bc_shot4"
+    ]
+  },
+  "bc_bundle_shot": {
+    "subtitle" : "sounds.roundabout.bc_blunde_shot",
+    "sounds": [
+      "roundabout:bc_bundleshot"
     ]
   },
   "bc_parachute_open": {

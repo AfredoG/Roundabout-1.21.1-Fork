@@ -93,6 +93,7 @@ public class FabricParticlesClient {
         ParticleFactoryRegistry.getInstance().register(FabricParticles.ALLURING_LIGHT, AnubisLightParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.TUSK_HOLE, TuskHoleParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.GOLDEN_SPIRAL, GoldenSpiralParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(FabricParticles.INFINITE_SPIN, GoldenSpiralParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.KILLER_QUEEN_EXPLOSION, KQExplosionParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.PW_FIREBALL_EXPLOSION, PWFireballExplosionParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.PW_BLASTWAVE_EXPLOSION, PWBlastwaveExplosionParticle.Provider::new);
@@ -130,6 +131,13 @@ public class FabricParticlesClient {
 
         ParticleFactoryRegistry.getInstance().register(FabricParticles.VITAL_ESSENCE, VitalEssenceParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.GE_WAVE, GEWaveParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(FabricParticles.GOLDEN_CLOUD, GoldenCloudParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(FabricParticles.GOLDEN_CLOUD_SMALL_A, GoldenCloudSmallParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(FabricParticles.GOLDEN_CLOUD_SMALL_B, GoldenCloudSmallParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(FabricParticles.GOLDEN_CLOUD_SMALL_C, GoldenCloudSmallParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(FabricParticles.GOLDEN_CLOUD_SMALL_D, GoldenCloudSmallParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(FabricParticles.GE_SKIN_CRACK, GESkinCrackParticle.Provider::new);
+        ParticleFactoryRegistry.getInstance().register(FabricParticles.REQUIEM_FLARE, RequiemFlareParticle.Provider::new);
 
         ParticleFactoryRegistry.getInstance().register(FabricParticles.AUTUMN_LEAVES, AutumnLeavesParticle.Provider::new);
         ParticleFactoryRegistry.getInstance().register(FabricParticles.GINKGO_LEAVES, GinkgoLeavesParticle.Provider::new);

@@ -1,6 +1,7 @@
 package net.hydra.jojomod.event;
 
 import net.hydra.jojomod.particles.ColorParticleOptions;
+import net.hydra.jojomod.particles.GESkinCrackParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 
@@ -125,6 +126,7 @@ public class ModParticles {
 
     public static SimpleParticleType TUSK_HOLE;
     public static SimpleParticleType GOLDEN_SPIRAL;
+    public static SimpleParticleType INFINITE_SPIN;
     public static SimpleParticleType KILLER_QUEEN_EXPLOSION;
 
     public static SimpleParticleType PW_FIREBALL_EXPLOSION;
@@ -145,6 +147,13 @@ public class ModParticles {
 
     public static SimpleParticleType VITAL_ESSENCE;
     public static SimpleParticleType GE_WAVE;
+    public static SimpleParticleType GOLDEN_CLOUD;
+    public static SimpleParticleType GOLDEN_CLOUD_SMALL_A;
+    public static SimpleParticleType GOLDEN_CLOUD_SMALL_B;
+    public static SimpleParticleType GOLDEN_CLOUD_SMALL_C;
+    public static SimpleParticleType GOLDEN_CLOUD_SMALL_D;
+    public static ParticleType<GESkinCrackParticleOptions> GE_SKIN_CRACK;
+    public static SimpleParticleType REQUIEM_FLARE;
 
     public static SimpleParticleType RAIN_BUBBLE;
     public static SimpleParticleType RAIN_SHARD_1;
