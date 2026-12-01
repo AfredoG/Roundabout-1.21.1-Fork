@@ -73,6 +73,7 @@ public class CloneRenderer<T extends CloneEntity> extends LivingEntityRenderer<T
         this.addLayer(new ShootingArmLayer<>(context, this));
         this.addLayer(new EmperorArmLayer<>(context, this));
         this.addLayer(new HeyYaLayer<>(context, this));
+        this.addLayer(new TuskLayer<>(context, this));
         this.addLayer(new MandomLayer<>(context, this));
         this.addLayer(new CenturyBoyLayer<>(context, this));
         this.addLayer(new CatchTheRainbowLayer<>(context, this));
@@ -85,6 +86,7 @@ public class CloneRenderer<T extends CloneEntity> extends LivingEntityRenderer<T
         this.addLayer(new RoadRollerLayer<>(context, this));
         this.addLayer(new WornStoneMaskLayer<>(context, this));
         this.addLayer(new MoldSpineLayer<>(context, this));
+        this.addLayer(new GERootsLayer<>(context, this));
         this.addLayer(new FakeCapeLayer(this));
         this.addLayer(new ItemInHandLayer<>(this, context.getItemInHandRenderer()));
 
@@ -481,14 +483,12 @@ public class CloneRenderer<T extends CloneEntity> extends LivingEntityRenderer<T
                     }
                 }
             }
-        }if ($$0.getPlayer() != null){
-            return $$0.getPlayer().shouldShowName() && !ClientUtil.isPlayer($$0.getPlayer());
         }
         Optional<UUID> uuid = $$0.getPlayerUUID();
         if (uuid.isPresent() && ClientUtil.isPlayerUUID(uuid.get())){
             return false;
         }
-        return !ClientUtil.isPlayer($$0.getPlayer());
+        return !ClientUtil.isPlayer($$0.getPlayer()) && super.shouldShowName($$0);
     }
 
     public record SkinData(ResourceLocation texture, boolean slim) {

@@ -7,6 +7,7 @@ import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.ModItemModels;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.item.ModItems;
+import net.hydra.jojomod.stand.powers.PowersGoldExperience;
 import net.minecraft.client.renderer.BlockEntityWithoutLevelRenderer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.ItemRenderer;
@@ -24,8 +25,11 @@ public class RegisterBlockEntityWithoutLevelRenderer implements IBlockEntityWith
     /**Difficult to explain the significance here, but the harpoon can exist without a harpoon entity
      * and needs this to render, similar to tridents
      * */
-    @Inject(method = "renderByItem", at = @At(value = "TAIL"))
+    @Inject(method = "renderByItem", at = @At(value = "TAIL"), cancellable = true)
     public void roundabout$render2(ItemStack $$0, ItemDisplayContext $$1, PoseStack $$2, MultiBufferSource $$3, int $$4, int $$5, CallbackInfo ci){
+        if (!PowersGoldExperience.getDisguisedDisplayStack($$0).isEmpty()) {
+            return;
+        }
 
         if ($$0.is(ModItems.HARPOON)) {
             ClientUtil.pushPoseAndCooperate($$2,19);
@@ -83,6 +87,16 @@ public class RegisterBlockEntityWithoutLevelRenderer implements IBlockEntityWith
             $$2.scale(1.0F, -1.0F, -1.0F);
             if (ModItemModels.BERETTA_PISTOL_MODEL != null) {
                 VertexConsumer vertexconsumer1 = ItemRenderer.getFoilBufferDirect($$3, ModItemModels.BERETTA_PISTOL_MODEL.renderType(ModEntities.BERETTA_PISTOL_IN_HAND_TEXTURE), false, $$0.hasFoil());
+                ModItemModels.BERETTA_PISTOL_MODEL.renderToBuffer($$2, vertexconsumer1, $$4, $$5, net.minecraft.util.FastColor.ARGB32.colorFromFloat(1.0F, 1.0F, 1.0F, 1.0F));
+            }
+            ClientUtil.popPoseAndCooperate($$2,19);
+        }
+        if ($$0.is(ModItems.STEEL_BALL)) {
+            ClientUtil.pushPoseAndCooperate($$2,19);
+
+            $$2.scale(1.0F, -1.0F, -1.0F);
+            if (ModItemModels.BERETTA_PISTOL_MODEL != null) {
+                VertexConsumer vertexconsumer1 = ItemRenderer.getFoilBufferDirect($$3, ModItemModels.BERETTA_PISTOL_MODEL.renderType(ModEntities.STEEL_BALL_IN_HAND_TEXTURE), false, $$0.hasFoil());
                 ModItemModels.BERETTA_PISTOL_MODEL.renderToBuffer($$2, vertexconsumer1, $$4, $$5, net.minecraft.util.FastColor.ARGB32.colorFromFloat(1.0F, 1.0F, 1.0F, 1.0F));
             }
             ClientUtil.popPoseAndCooperate($$2,19);

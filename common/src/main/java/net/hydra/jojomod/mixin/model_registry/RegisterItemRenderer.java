@@ -179,6 +179,9 @@ public abstract class RegisterItemRenderer implements IItemRenderer {
         } if (stack.is(ModItems.BERETTA_PISTOL) && renderMode != ItemDisplayContext.GUI && renderMode != ItemDisplayContext.GROUND) {
             return this.itemModelShaper.getModelManager().
                     getModel(ModItemModels.BERETTA_PISTOL_IN_HAND);
+        } if (stack.is(ModItems.STEEL_BALL) && renderMode != ItemDisplayContext.GUI && renderMode != ItemDisplayContext.GROUND) {
+            return this.itemModelShaper.getModelManager().
+                    getModel(ModItemModels.STEEL_BALL_IN_HAND);
         } if (stack.is(ModItems.STREET_SIGN_DIO_BLOCK_ITEM) && renderMode != ItemDisplayContext.GUI) {
 
             var ct = stack.getOrDefault(net.minecraft.core.component.DataComponents.BLOCK_STATE, net.minecraft.world.item.component.BlockItemStateProperties.EMPTY);

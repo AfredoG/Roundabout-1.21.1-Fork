@@ -24,19 +24,19 @@ public final class DiverDownPointerRenderer {
     private DiverDownPointerRenderer() {}
 
     public static void render(LivingEntity entity, PoseStack poseStack, MultiBufferSource bufferSource) {
-        LocalPlayer viewer = Minecraft.getInstance().player;
+        /* LocalPlayer viewer = Minecraft.getInstance().player;
         if (viewer == null || entity == viewer) {
             return;
         }
 
         if (((StandUser) viewer).roundabout$getStandPowers() instanceof PowersDiverDown dd) {
-            if (dd.isDiveActive() && !dd.isSelfDive() && dd.submergedTarget == entity) {
-                float size = 0.30F;
+            if (dd.isDiveActive() && !dd.isSelfDive() && dd.submergedTarget == entity) { */
+        float size = 0.30F;
 
-                poseStack.pushPose();
-                poseStack.translate(0, entity.getBbHeight() + 0.86F, 0);
-                poseStack.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
-                poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
+        poseStack.pushPose();
+        poseStack.translate(0, entity.getBbHeight() + 0.86F, 0);
+        poseStack.mulPose(Minecraft.getInstance().getEntityRenderDispatcher().cameraOrientation());
+        poseStack.mulPose(Axis.YP.rotationDegrees(180.0F));
 
                 VertexConsumer vertexConsumer = bufferSource.getBuffer(RenderType.text(POINTER_ICON));
                 Matrix4f matrix = poseStack.last().pose();
@@ -47,9 +47,9 @@ public final class DiverDownPointerRenderer {
                 vertexConsumer.addVertex(matrix, size, size, 0.0F).setColor(255, 255, 255, 255).setUv(1.0F, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(15728880).setNormal(normal, 0, 0, -1);
                 vertexConsumer.addVertex(matrix, -size, size, 0.0F).setColor(255, 255, 255, 255).setUv(0.0F, 0.0F).setOverlay(OverlayTexture.NO_OVERLAY).setLight(15728880).setNormal(normal, 0, 0, -1);
 
-                RenderSystem.enableDepthTest();
-                poseStack.popPose();
-            }
-        }
+        RenderSystem.enableDepthTest();
+        poseStack.popPose();
+        /*    }
+        }*/
     }
 }

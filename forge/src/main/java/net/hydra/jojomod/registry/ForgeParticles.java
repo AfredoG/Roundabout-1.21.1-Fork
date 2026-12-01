@@ -1,13 +1,15 @@
 package net.hydra.jojomod.registry;
 
 import net.hydra.jojomod.Roundabout;
-import net.hydra.jojomod.particles.HazeColorParticleOptions;
+import net.hydra.jojomod.particles.ColorParticleOptions;
+import net.hydra.jojomod.particles.GESkinCrackParticleOptions;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
 import net.neoforged.neoforge.registries.DeferredRegister;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 import net.neoforged.neoforge.registries.DeferredHolder;
+import org.jetbrains.annotations.NotNull;
 
 public class ForgeParticles {
     public static final DeferredRegister<ParticleType<?>> PARTICLES = DeferredRegister.create(BuiltInRegistries.PARTICLE_TYPE, Roundabout.MOD_ID);
@@ -155,6 +157,18 @@ public class ForgeParticles {
     );
     public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> GOLD_PUNCH_IMPACT_C = PARTICLES.register(
             "gold_punch_impact_c",
+            () -> new SimpleParticleType(true)
+    );
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> REQUIEM_PUNCH_IMPACT_A = PARTICLES.register(
+            "requiem_punch_impact_a",
+            () -> new SimpleParticleType(true)
+    );
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> REQUIEM_PUNCH_IMPACT_B = PARTICLES.register(
+            "requiem_punch_impact_b",
+            () -> new SimpleParticleType(true)
+    );
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> REQUIEM_PUNCH_IMPACT_C = PARTICLES.register(
+            "requiem_punch_impact_c",
             () -> new SimpleParticleType(true)
     );
     public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> DISC_STEAL_HIT = PARTICLES.register(
@@ -321,12 +335,19 @@ public class ForgeParticles {
             "killer_queen_explosion",
             () -> new SimpleParticleType(true)
     );
-    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> MOLD_DUST = PARTICLES.register(
-            "mold_dust",
+
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, ParticleType<ColorParticleOptions>> MOLD_DUST =
+            PARTICLES.register("mold_dust", () -> createColorParticleType(true));
+
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, ParticleType<ColorParticleOptions>> MOLD =
+            PARTICLES.register("mold", () -> createColorParticleType(false));
+
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> BLACK_SABBATH_MOVING_RIPPLE = PARTICLES.register(
+            "black_sabbath_moving_ripple",
             () -> new SimpleParticleType(true)
     );
-    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> MOLD = PARTICLES.register(
-            "mold",
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> BLACK_SABBATH_IDLE_RIPPLE = PARTICLES.register(
+            "black_sabbath_idle_ripple",
             () -> new SimpleParticleType(true)
     );
     public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> PW_FIREBALL_EXPLOSION = PARTICLES.register(
@@ -354,33 +375,28 @@ public class ForgeParticles {
             () -> new SimpleParticleType(true)
     );
 
-    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, ParticleType<HazeColorParticleOptions>> PURPLE_HAZE_SMOKE =
-            PARTICLES.register("purple_haze_smoke", () -> new ParticleType<HazeColorParticleOptions>(false) {
-                @Override
-                public com.mojang.serialization.MapCodec<HazeColorParticleOptions> codec() {
-                    return HazeColorParticleOptions.codec(this);
-                }
-                @Override
-                public net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, HazeColorParticleOptions> streamCodec() {
-                    return HazeColorParticleOptions.streamCodec(this);
-                }
-            });
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, ParticleType<ColorParticleOptions>> PURPLE_HAZE_SMOKE =
+            PARTICLES.register("purple_haze_smoke", () -> createColorParticleType(true));
+
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, ParticleType<ColorParticleOptions>> PUZZLE_PARTICLE =
+            PARTICLES.register("kn_piece", () -> createColorParticleType(false));
 
     public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> DISTORTION_SMOKE = PARTICLES.register(
             "distortion_smoke",
             () -> new SimpleParticleType(true)
     );
-    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, ParticleType<HazeColorParticleOptions>> PURPLE_HAZE_BLASTWAVE =
-            PARTICLES.register("purple_haze_blastwave", () -> new ParticleType<HazeColorParticleOptions>(false) {
-                @Override
-                public com.mojang.serialization.MapCodec<HazeColorParticleOptions> codec() {
-                    return HazeColorParticleOptions.codec(this);
-                }
-                @Override
-                public net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, HazeColorParticleOptions> streamCodec() {
-                    return HazeColorParticleOptions.streamCodec(this);
-                }
-            });
+
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, ParticleType<ColorParticleOptions>> PURPLE_HAZE_BLASTWAVE =
+            PARTICLES.register("purple_haze_blastwave", () -> createColorParticleType(true));
+
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> AUTUMN_LEAVES = PARTICLES.register(
+            "autumn_leaves",
+            () -> new SimpleParticleType(true)
+    );
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> GINKGO_LEAVES = PARTICLES.register(
+            "ginkgo_leaves",
+            () -> new SimpleParticleType(true)
+    );
     public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> RAGING_LIGHT = PARTICLES.register(
             "raging_light",
             () -> new SimpleParticleType(true)
@@ -421,6 +437,10 @@ public class ForgeParticles {
             "golden_spiral",
             () -> new SimpleParticleType(true)
     );
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> INFINITE_SPIN = PARTICLES.register(
+            "infinite_spin",
+            () -> new SimpleParticleType(true)
+    );
 
     public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> METALLICA_FIELD_PNG = PARTICLES.register("metallica_field_png", () -> new SimpleParticleType(true));
 
@@ -446,6 +466,62 @@ public class ForgeParticles {
             () -> new SimpleParticleType(true));
 
     public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> VITAL_ESSENCE = PARTICLES.register("vital_essence",
+            () -> new SimpleParticleType(true));
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> GE_WAVE = PARTICLES.register("ge_wave",
+            () -> new SimpleParticleType(true));
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> GOLDEN_CLOUD = PARTICLES.register("golden_cloud",
+            () -> new SimpleParticleType(true));
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> GOLDEN_CLOUD_SMALL_A = PARTICLES.register("golden_cloud_small_a",
+            () -> new SimpleParticleType(true));
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> GOLDEN_CLOUD_SMALL_B = PARTICLES.register("golden_cloud_small_b",
+            () -> new SimpleParticleType(true));
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> GOLDEN_CLOUD_SMALL_C = PARTICLES.register("golden_cloud_small_c",
+            () -> new SimpleParticleType(true));
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> GOLDEN_CLOUD_SMALL_D = PARTICLES.register("golden_cloud_small_d",
+            () -> new SimpleParticleType(true));
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, ParticleType<GESkinCrackParticleOptions>> GE_SKIN_CRACK =
+            PARTICLES.register("ge_skin_crack", () -> createGESkinCrackParticleType(true));
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> REQUIEM_FLARE = PARTICLES.register("requiem_flare",
+            () -> new SimpleParticleType(true));
+
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> RAIN_BUBBLE = PARTICLES.register(
+            "rain_bubble",
             () -> new SimpleParticleType(true)
     );
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> RAIN_SHARD_1 = PARTICLES.register(
+            "rain_shard_1",
+            () -> new SimpleParticleType(true)
+    );
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> RAIN_SHARD_2 = PARTICLES.register(
+            "rain_shard_2",
+            () -> new SimpleParticleType(true)
+    );
+    public static final DeferredHolder<net.minecraft.core.particles.ParticleType<?>, SimpleParticleType> RAIN_SHARD_3 = PARTICLES.register(
+            "rain_shard_3",
+            () -> new SimpleParticleType(true)
+    );
+
+    public static @NotNull ParticleType<ColorParticleOptions> createColorParticleType(boolean alwaysSpawn) {
+        return new ParticleType<ColorParticleOptions>(alwaysSpawn) {
+            @Override
+            public com.mojang.serialization.MapCodec<ColorParticleOptions> codec() {
+                return ColorParticleOptions.codec(this);
+            }
+            @Override public net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, ColorParticleOptions> streamCodec() {
+                return ColorParticleOptions.streamCodec(this);
+            }
+        };
+    }
+
+    public static @NotNull ParticleType<GESkinCrackParticleOptions> createGESkinCrackParticleType(boolean alwaysSpawn) {
+        return new ParticleType<GESkinCrackParticleOptions>(alwaysSpawn) {
+            @Override
+            public com.mojang.serialization.MapCodec<GESkinCrackParticleOptions> codec() {
+                return GESkinCrackParticleOptions.CODEC;
+            }
+            @Override public net.minecraft.network.codec.StreamCodec<net.minecraft.network.RegistryFriendlyByteBuf, GESkinCrackParticleOptions> streamCodec() {
+                return GESkinCrackParticleOptions.STREAM_CODEC;
+            }
+        };
+    }
 }

@@ -26,11 +26,14 @@ public abstract class LayerHumanoidMobRendererMixin<T extends Mob, M extends Hum
         this.addLayer(new CenturyBoyLayer<>($$0, this));
         this.addLayer(new CatchTheRainbowLayer<>($$0, this));
         this.addLayer(new RattShoulderLayer<>($$0, this));
+        this.addLayer(new TuskLayer<>($$0, this));
         this.addLayer(new AnubisLayer<>($$0, this));
         this.addLayer(new VisagePartLayer2<>($$0, this));
         this.addLayer(new DiverLegsLayer<>($$0, this));
         this.addLayer(new DiverArmsLayer<>($$0, this));
         this.addLayer(new LyinEyesLayer<>($$0, this));
+        this.addLayer(new GERootsLayer<>($$0, this));
+        this.addLayer(new SilverChariotArmsLayer<>($$0, this));
     }
 
     /**Shadows, ignore

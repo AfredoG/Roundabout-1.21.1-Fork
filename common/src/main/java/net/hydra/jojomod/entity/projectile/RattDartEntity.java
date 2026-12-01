@@ -2,6 +2,7 @@ package net.hydra.jojomod.entity.projectile;
 
 import net.hydra.jojomod.access.IAbstractArrowAccess;
 import net.hydra.jojomod.access.IEnderMan;
+import net.hydra.jojomod.access.ITrailedEntity;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.entity.KingCrimsonCloneEntity;
 import net.hydra.jojomod.entity.ModEntities;
@@ -15,6 +16,7 @@ import net.hydra.jojomod.stand.powers.PowersRatt;
 import net.hydra.jojomod.stand.powers.presets.NewPunchingStand;
 import net.hydra.jojomod.util.MainUtil;
 import net.hydra.jojomod.util.S2CPacketUtil;
+import net.hydra.jojomod.util.TrailData;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.syncher.EntityDataAccessor;
@@ -43,14 +45,16 @@ import java.awt.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class RattDartEntity extends AbstractArrow {
-
-
-    /// trails
-    private final List<Vec3> trailPoints = new ArrayList<>();
-    private static final int MAX_TRAIL_POINTS = 10;
-    public List<Vec3> getTrailPoints() {
-        return this.trailPoints;
+public class RattDartEntity extends AbstractArrow implements ITrailedEntity {
+    // trails
+    private final TrailData trailData = new TrailData(10, 10);
+    @Override
+    public TrailData roundabout$getTrailData() {
+        return this.trailData;
+    }
+    @Override
+    public boolean roundabout$shouldStopTrail() {
+        return this.inGround;
     }
 
     private static final EntityDataAccessor<Integer> ROUNDABOUT$SUPER_THROWN = SynchedEntityData.defineId(RattDartEntity.class, EntityDataSerializers.INT);
@@ -236,7 +240,7 @@ public class RattDartEntity extends AbstractArrow {
                 return;
             } else if (getBounces() > 0) {
 
-                if (this.getShotType() != BASIC && this.getOwner() != null && this.distanceTo(this.getOwner()) > 10) {
+                if (this.getShotType() != BASIC && this.getOwner() != null && this.distanceTo(this.getOwner()) > 15) {
                     targetBounce($$0);
                 } else {
                     bounce($$0);
@@ -484,11 +488,15 @@ public class RattDartEntity extends AbstractArrow {
                     if (LE.hasEffect(ModEffects.STAND_MELTING)){
                         MobEffectInstance mei = LE.getEffect(ModEffects.STAND_MELTING);
                         if (mei != null){
-                            LE.addEffect(new MobEffectInstance(ModEffects.STAND_MELTING,240,
-                                    Math.min(6,mei.getAmplifier()+1)));
+                            if (!level().isClientSide) {
+                                LE.addEffect(new MobEffectInstance(ModEffects.STAND_MELTING, 240,
+                                        Math.min(6, mei.getAmplifier() + 1)));
+                            }
                         }
                     } else {
-                        LE.addEffect(new MobEffectInstance(ModEffects.STAND_MELTING,240,0));
+                        if (!level().isClientSide) {
+                            LE.addEffect(new MobEffectInstance(ModEffects.STAND_MELTING, 240, 0));
+                        }
                     }
                 }
             }
@@ -534,16 +542,6 @@ public class RattDartEntity extends AbstractArrow {
         }
         if (this.getSuperthrowTicks() > 0) {
             this.setDeltaMovement(delta);
-        }
-
-        /// trail ticking
-        if (this.level().isClientSide()) {
-            if (!this.isRemoved()) {
-                this.trailPoints.add(this.position());
-                if (this.trailPoints.size() > MAX_TRAIL_POINTS) {
-                    this.trailPoints.remove(0);
-                }
-            }
         }
 
     }

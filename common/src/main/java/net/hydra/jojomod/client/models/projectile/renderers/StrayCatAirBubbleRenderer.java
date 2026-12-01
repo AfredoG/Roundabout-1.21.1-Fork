@@ -91,7 +91,11 @@ public class StrayCatAirBubbleRenderer extends EntityRenderer<StrayCatAirBubble>
             vertexConsumer.addVertex(matrix, -size, size, 0.0f).setColor(255, 255, 255, 255).setUv(0.0f, 0.0f).setOverlay(OverlayTexture.NO_OVERLAY).setLight(packedLight).setNormal(coursecorrect.x, coursecorrect.y, coursecorrect.z);
 
             poseStack.popPose();
-            super.render(entity, entityYaw, partialTicks, poseStack, buffer, packedLight);
+            int light = packedLight;
+            if (entity.getSkin() == 5) {
+                light = 15728880;
+            }
+            super.render(entity, entityYaw, partialTicks, poseStack, buffer, light);
             //}
         }
     }

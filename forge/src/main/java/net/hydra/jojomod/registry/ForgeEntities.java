@@ -7,16 +7,11 @@ import net.hydra.jojomod.entity.gold_experience.*;
 import net.hydra.jojomod.entity.mobs.*;
 import net.hydra.jojomod.entity.corpses.*;
 import net.hydra.jojomod.entity.npcs.Aesthetician;
+import net.hydra.jojomod.entity.npcs.SpinMaster;
 import net.hydra.jojomod.entity.npcs.ZombieAesthetician;
 import net.hydra.jojomod.entity.objects.*;
-import net.hydra.jojomod.entity.paintings.BirthOfVenusPainting;
-import net.hydra.jojomod.entity.paintings.MonaLisaPainting;
-import net.hydra.jojomod.entity.paintings.VanGoughPainting;
-import net.hydra.jojomod.entity.pathfinding.AnubisPossessorEntity;
-import net.hydra.jojomod.entity.pathfinding.CommandDiscPossession;
-import net.hydra.jojomod.entity.pathfinding.GroundBubbleEntity;
-import net.hydra.jojomod.entity.pathfinding.GroundHurricaneEntity;
-import net.hydra.jojomod.entity.pathfinding.TuskHoleEntity;
+import net.hydra.jojomod.entity.paintings.*;
+import net.hydra.jojomod.entity.pathfinding.*;
 import net.hydra.jojomod.entity.projectile.*;
 import net.hydra.jojomod.entity.stand.*;
 import net.hydra.jojomod.entity.substand.*;
@@ -341,6 +336,26 @@ public class ForgeEntities {
             ENTITY_TYPES.register("painting_venus", () ->
                     EntityType.Builder.of(BirthOfVenusPainting::new, MobCategory.MISC).sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).clientTrackingRange(10).
                             build(ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "painting_venus").toString())
+            );
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, EntityType<ZombieHorsePainting>> ZOMBIE_HORSE_PAINTING =
+            ENTITY_TYPES.register("zombie_horse_painting", () ->
+                    EntityType.Builder.of(ZombieHorsePainting::new, MobCategory.MISC).sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).clientTrackingRange(10).
+                            build(ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "zombie_horse_painting").toString())
+            );
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, EntityType<NautilusShellPainting>> NAUTILUS_SHELL_PAINTING =
+            ENTITY_TYPES.register("nautilus_shell_painting", () ->
+                    EntityType.Builder.of(NautilusShellPainting::new, MobCategory.MISC).sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).clientTrackingRange(10).
+                            build(ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "nautilus_shell_painting").toString())
+            );
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, EntityType<SpinMaster>> SPIN_MASTER =
+            ENTITY_TYPES.register("spin_master", () ->
+                    EntityType.Builder.of(SpinMaster::new, MobCategory.MISC).sized(0.5F, 0.5F).clientTrackingRange(10).
+                            build(ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "spin_master").toString())
+            );
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, EntityType<ZombieHorseMural>> ZOMBIE_HORSE_MURAL =
+            ENTITY_TYPES.register("zombie_horse_mural", () ->
+                    EntityType.Builder.of(ZombieHorseMural::new, MobCategory.MISC).sized(0.5F, 0.5F).updateInterval(Integer.MAX_VALUE).clientTrackingRange(10).
+                            build(ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "zombie_horse_mural").toString())
             );
 
     public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, EntityType<TheWorldEntity>> THE_WORLD =
@@ -673,6 +688,16 @@ public class ForgeEntities {
                             clientTrackingRange(14).
                             build(ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "dark_mirage").toString())
             );
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, EntityType<KingNothingEntity>> KING_NOTHING =
+            ENTITY_TYPES.register("king_nothing", () ->
+                    EntityType.Builder.of(KingNothingEntity::new, MobCategory.MISC).sized(0.75f, 2.05f)
+                            .clientTrackingRange(14).build(Roundabout.location("king_nothing").toString())
+            );
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, EntityType<TrackingCloudEntity>> TRACKING_CLOUD =
+            ENTITY_TYPES.register("tracking_cloud",
+                    () -> EntityType.Builder.of(TrackingCloudEntity::new, MobCategory.MISC).sized(0.5f,
+                            0.5f).clientTrackingRange(14).build(Roundabout.location("tracking_cloud").toString())
+            );
     public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, EntityType<TuskEntity>> TUSK_A1 =
             ENTITY_TYPES.register("tusk_a1", () ->
                     EntityType.Builder.of(TuskEntity::new, MobCategory.MISC).sized(0.5F, 0.5F).
@@ -751,6 +776,12 @@ public class ForgeEntities {
                             clientTrackingRange(14).
                             build(ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "gold_experience").toString())
             );
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, EntityType<GoldExperienceRequiemEntity>> GOLD_EXPERIENCE_REQUIEM =
+            ENTITY_TYPES.register("gold_experience_requiem", () ->
+                    EntityType.Builder.of(GoldExperienceRequiemEntity::new, MobCategory.MISC).sized(0.75f, 2.05f).
+                            clientTrackingRange(14).
+                            build(ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "gold_experience_requiem").toString())
+            );
     public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, EntityType<GoldExperienceBetaEntity>> GOLD_EXPERIENCE_BETA =
             ENTITY_TYPES.register("gold_experience_beta", () ->
                     EntityType.Builder.of(GoldExperienceBetaEntity::new, MobCategory.MISC)
@@ -758,12 +789,24 @@ public class ForgeEntities {
                             .clientTrackingRange(14)
                             .build(ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "gold_experience_beta").toString())
             );
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, EntityType<GoldExperienceRequiemDeimosEntity>> GOLD_EXPERIENCE_REQUIEM_DEIMOS =
+            ENTITY_TYPES.register("gold_experience_requiem_deimos", () ->
+                    EntityType.Builder.of(GoldExperienceRequiemDeimosEntity::new, MobCategory.MISC).sized(0.75f, 2.05f).
+                            clientTrackingRange(14).
+                            build(ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "gold_experience_requiem_deimos").toString())
+            );
     public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, EntityType<GEBrambleEntity>> GE_BRAMBLE = ENTITY_TYPES.register("ge_bramble",
             () -> EntityType.Builder.<GEBrambleEntity>of(GEBrambleEntity::new, MobCategory.MISC)
                     .sized(0.8f, 1.8f)
                     .clientTrackingRange(16)
                     .updateInterval(20)
                     .build(ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "ge_bramble").toString()));
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, EntityType<GEThornEntity>> GE_THORN = ENTITY_TYPES.register("ge_thorn",
+            () -> EntityType.Builder.<GEThornEntity>of(GEThornEntity::new, MobCategory.MISC)
+                    .sized(1f, 0.5f)
+                    .clientTrackingRange(16)
+                    .updateInterval(20)
+                    .build(ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "ge_thorn").toString()));
     public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, EntityType<GEBatEntity>> GE_BAT = ENTITY_TYPES.register("ge_bat",
             () -> EntityType.Builder.of(GEBatEntity::new, MobCategory.AMBIENT)
                     .sized(0.5f, 0.9f)
@@ -806,21 +849,21 @@ public class ForgeEntities {
                     .build(Roundabout.MOD_ID + ":ge_butterfly"));
     public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, EntityType<SilverChariotEntity>> SILVER_CHARIOT =
             ENTITY_TYPES.register("silver_chariot", () ->
-                    EntityType.Builder.of(SilverChariotEntity::new, MobCategory.MISC).sized(0.75f, 2.05f).
+                    EntityType.Builder.of(SilverChariotEntity::new, MobCategory.MISC).sized(SilverChariotEntity.eWidth, SilverChariotEntity.eHeight).
                             clientTrackingRange(14).
                             build(ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "silver_chariot").toString())
             );
     public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, EntityType<SilverChariotEntity>> SILVER_CHARIOT_PHARAOH =
             ENTITY_TYPES.register("silver_chariot_pharaoh", () ->
-                    EntityType.Builder.of(SilverChariotEntity::new, MobCategory.MISC).sized(0.75f, 2.05f).
+                    EntityType.Builder.of(SilverChariotEntity::new, MobCategory.MISC).sized(SilverChariotEntity.eWidth, SilverChariotEntity.eHeight).
                             clientTrackingRange(14).
                             build(ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "silver_chariot_pharaoh").toString())
             );
-    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, EntityType<SilverChariotRapierShotEntity>> SILVER_CHARIOT_RAPIER =
-            ENTITY_TYPES.register("silver_chariot_rapier", () ->
-                    EntityType.Builder.<SilverChariotRapierShotEntity>of(SilverChariotRapierShotEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, EntityType<SilverChariotSwordProjectile>> SILVER_CHARIOT_SWORD_PROJECTILE =
+            ENTITY_TYPES.register("silver_chariot_sword_projectile", () ->
+                    EntityType.Builder.<SilverChariotSwordProjectile>of(SilverChariotSwordProjectile::new, MobCategory.MISC).sized(0.5f, 0.5f).
                             clientTrackingRange(16).
-                            build(ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "silver_chariot_rapier").toString())
+                            build(ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "silver_chariot_sword_projectile").toString())
             );
     public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, EntityType<SilverChariotRapierPlatformEntity>> SILVER_CHARIOT_RAPIER_PLATFORM =
             ENTITY_TYPES.register("silver_chariot_rapier_platform", () ->
@@ -830,7 +873,7 @@ public class ForgeEntities {
             );
     public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, EntityType<SilverChariotMountEntity>> SC_MOUNT =
             ENTITY_TYPES.register("sc_mount", () ->
-                    EntityType.Builder.<SilverChariotMountEntity>of(SilverChariotMountEntity::new, MobCategory.MISC).sized(0.6f, 2f).
+                    EntityType.Builder.<SilverChariotMountEntity>of(SilverChariotMountEntity::new, MobCategory.MISC).sized((float) SilverChariotMountEntity.eWidth, (float) SilverChariotMountEntity.eHeight).
                             clientTrackingRange(10).
                             build(ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "sc_mount").toString())
             );
@@ -900,6 +943,12 @@ public class ForgeEntities {
                     EntityType.Builder.<RattDartEntity>of(RattDartEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).
                             clientTrackingRange(10).
                             build(ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "ratt_dart").toString())
+            );
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, EntityType<BadCompanyTankMisselEntity>> BAD_COMPANY_TANK_MISSEL_ENTITY =
+            ENTITY_TYPES.register("bad_company_tank_missel", () ->
+                    EntityType.Builder.<BadCompanyTankMisselEntity>of(BadCompanyTankMisselEntity::new, MobCategory.MISC).sized(0.5f, 0.5f).
+                            clientTrackingRange(10).
+                            build(ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "bad_company_tank_missel").toString())
             );
     public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, EntityType<PoisonLlamaSpit>> POISON_LLAMA_SPIT =
             ENTITY_TYPES.register("poison_llama_spit", () ->
@@ -1239,10 +1288,24 @@ public class ForgeEntities {
                             clientTrackingRange(10).
                             build(ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "ph_capsule").toString())
             );
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, EntityType<GinkgoBoatEntity>> GINKGO_BOAT =
+            ENTITY_TYPES.register("ginkgo_boat", () ->
+                    EntityType.Builder.<GinkgoBoatEntity>of(GinkgoBoatEntity::new, MobCategory.MISC).
+                            sized(1.375F, 0.5625F).
+                            clientTrackingRange(10).
+                            build("roundabout:ginkgo_boat"));
+
+    public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, EntityType<GinkgoChestBoatEntity>> GINKGO_CHEST_BOAT =
+            ENTITY_TYPES.register("ginkgo_chest_boat", () ->
+                    EntityType.Builder.<GinkgoChestBoatEntity>of(
+                            GinkgoChestBoatEntity::new, MobCategory.MISC).
+                            sized(1.375F, 0.5625F).
+                            clientTrackingRange(10).
+                            build("roundabout:ginkgo_chest_boat"));
     public static final DeferredHolder<net.minecraft.world.entity.EntityType<?>, EntityType<CTRbarrierEntity>> CTR_BARRIER =
             ENTITY_TYPES.register("ctrbarrier", () ->
                     EntityType.Builder.<CTRbarrierEntity>of(CTRbarrierEntity::new, MobCategory.MISC).
-                            sized(4f, 4f).
+                            sized(4f, 10f).
                             clientTrackingRange(15).
                             build(ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "ctrbarrier").toString())
             );

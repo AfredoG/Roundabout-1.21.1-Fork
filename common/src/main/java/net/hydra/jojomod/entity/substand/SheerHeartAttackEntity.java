@@ -18,6 +18,7 @@ import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.sound.ModSounds;
+import net.hydra.jojomod.stand.powers.PowersGER;
 import net.hydra.jojomod.stand.powers.PowersKillerQueen;
 import net.hydra.jojomod.stand.powers.PowersKingCrimson;
 import net.hydra.jojomod.stand.powers.PowersWhiteAlbum;
@@ -452,7 +453,7 @@ public class SheerHeartAttackEntity extends StandEntity {
 							}
 
 							if (ent instanceof LivingEntity LE) {
-								DamageSource dmg = ModDamageTypes.of(LE.level(), ModDamageTypes.STAND);
+								DamageSource dmg = ModDamageTypes.of(LE.level(), ModDamageTypes.STAND, user);
 
 
 								if (getEntityWarm(LE) > 0 && throwDamageCooldown <= 0) {
@@ -784,6 +785,12 @@ public class SheerHeartAttackEntity extends StandEntity {
 					if (LE.isDeadOrDying()) {
 						this.entityTarget = null;
 						this.setTargetType(NONE);
+					}
+				}
+
+				if (getEntityTarget() instanceof LivingEntity LE) {
+					if (((StandUser)LE).roundabout$getStandPowers() instanceof PowersGER) {
+						setReturnStatus(true);
 					}
 				}
 			}
@@ -1231,6 +1238,11 @@ public class SheerHeartAttackEntity extends StandEntity {
 			return true;
 		}
 
+		return false;
+	}
+
+
+	public boolean standCanShowName() {
 		return false;
 	}
 

@@ -31,13 +31,14 @@ def main():
         parser.error("A ref cannot begin with '-'")
     if args.apply and git("status", "--porcelain").stdout.strip():
         raise RuntimeError("Commit or stash your changes before --apply.")
-    existing = git("remote", "get-url", "upstream", check=False)
+    remote = cfg.get("source_remote", "upstream")
+    existing = git("remote", "get-url", remote, check=False)
     if existing.returncode:
-        git("remote", "add", "upstream", cfg["repository"])
+        git("remote", "add", remote, cfg["repository"])
     elif existing.stdout.strip() != cfg["repository"]:
         raise RuntimeError("Remote 'upstream' points to another repository; no changes made.")
     if not args.offline:
-        git("fetch", "upstream", args.ref)
+        git("fetch", remote, args.ref)
         target_ref = "FETCH_HEAD"
     else:
         target_ref = args.ref

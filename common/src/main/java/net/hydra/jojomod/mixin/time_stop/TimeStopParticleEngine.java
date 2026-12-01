@@ -61,8 +61,8 @@ public class TimeStopParticleEngine {
             method = "render(Lnet/minecraft/client/renderer/LightTexture;Lnet/minecraft/client/Camera;FLnet/minecraft/client/renderer/culling/Frustum;Ljava/util/function/Predicate;)V",
             at = @At("HEAD"), cancellable = true, remap = false)
     private void roundabout$hidePresentParticlesDuringEpitaph(CallbackInfo ci) {
-        if (ClientUtil.isUsingEpitaph()
-                && !ConfigManager.getClientConfig().generalSettings.epitaphSeePresentEntitiesAndParticles) {
+        if (!ClientUtil.canSilverChariotControlModeSeeParticles() || (ClientUtil.isUsingEpitaph()
+                && !ConfigManager.getClientConfig().generalSettings.epitaphSeePresentEntitiesAndParticles)) {
             ci.cancel();
         }
     }

@@ -12,6 +12,9 @@ public final class ForgeNetworkHandler {
         event.registrar("1").playToClient(ClientboundBlackSabbathOpenPacket.TYPE,
                 ClientboundBlackSabbathOpenPacket.STREAM_CODEC,
                 (packet, context) -> ClientPacketHandler.handleClientboundBlackSabbathOpenPacket(packet, context));
+        event.registrar("1").playToClient(ClientboundD4CCloneOpenPacket.TYPE,
+                ClientboundD4CCloneOpenPacket.STREAM_CODEC,
+                (packet, context) -> ClientPacketHandler.handleClientboundD4CCloneOpenPacket(packet, context));
     }
 
     public static void sendToClient(CustomPacketPayload message, ServerPlayer player) {

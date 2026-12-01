@@ -64,6 +64,22 @@ public class StandIcons {
             ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "textures/environment/time_erase_t.png"),
             ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "textures/environment/time_erase_b.png")
     };
+    public static final ResourceLocation[] RTZ_SKYBOX = new ResourceLocation[]{
+            ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "textures/environment/return_to_zero_t.png"),
+            ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "textures/environment/return_to_zero_b.png"),
+            ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "textures/environment/return_to_zero_n.png"),
+            ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "textures/environment/return_to_zero_s.png"),
+            ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "textures/environment/return_to_zero_w.png"),
+            ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "textures/environment/return_to_zero_e.png")
+    };
+    public static final ResourceLocation[] RTZ_STAR_SKYBOX = new ResourceLocation[]{
+            ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "textures/environment/rtz_stars_t.png"),
+            ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "textures/environment/rtz_stars_b.png"),
+            ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "textures/environment/rtz_stars_n.png"),
+            ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "textures/environment/rtz_stars_s.png"),
+            ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "textures/environment/rtz_stars_w.png"),
+            ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "textures/environment/rtz_stars_e.png")
+    };
 
     public static final ResourceLocation NONE = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
             "textures/gui/none.png");
@@ -87,6 +103,8 @@ public class StandIcons {
             "textures/gui/move_square3.png");
     public static final ResourceLocation UNLOCK_SQUARE_ICON = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
             "textures/gui/move_square5.png");
+    public static final ResourceLocation SQUARE_REQUIEM = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/move_square_requiem.png");
     public static final ResourceLocation COOLDOWN_ICON = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
             "textures/gui/move_cooldown.png");
     public static final ResourceLocation FROZEN_COOLDOWN_ICON = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
@@ -301,6 +319,10 @@ public class StandIcons {
             "textures/gui/icons/catch_the_rainbow/full_dodge.png");
     public static final ResourceLocation CATCH_THE_RAINBOW_BARRIER = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
             "textures/gui/icons/catch_the_rainbow/barrier.png");
+    public static final ResourceLocation CATCH_THE_RAINBOW_BARRIER_FOLLOW = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/catch_the_rainbow/barrier_follow.png");
+    public static final ResourceLocation CATCH_THE_RAINBOW_BARRIER_DELETE = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/catch_the_rainbow/barrier_delete.png");
     public static final ResourceLocation CATCH_THE_RAINBOW_PASSIVES = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
             "textures/gui/icons/catch_the_rainbow/passives.png");
     public static final ResourceLocation CATCH_THE_RAINBOW_LIFE_CLUTCH = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
@@ -507,6 +529,15 @@ public class StandIcons {
     public static final ResourceLocation KILLER_QUEEN_HANDS_ACTIVE = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
             "textures/gui/icons/killer_queen/hands_active.png");
 
+    public static final ResourceLocation KING_NOTHING_TRACKING = Roundabout.location("textures/gui/icons/king_nothing/tracking.png");
+    public static final ResourceLocation KING_NOTHING_REFORM = Roundabout.location("textures/gui/icons/king_nothing/reform.png");
+    public static final ResourceLocation KING_NOTHING_SNIFF_ITEM = Roundabout.location("textures/gui/icons/king_nothing/sniff_item.png");
+    public static final ResourceLocation KING_NOTHING_PHASE_GRAB = Roundabout.location("textures/gui/icons/king_nothing/phase_grab.png");
+    public static final ResourceLocation KING_NOTHING_PHASE_ITEM = Roundabout.location("textures/gui/icons/king_nothing/phase_item.png");
+    public static final ResourceLocation KING_NOTHING_FORM_PREDICT = Roundabout.location("textures/gui/icons/king_nothing/form_predict.png");
+    public static final ResourceLocation KING_NOTHING_DROP_ITEM = Roundabout.location(
+            "textures/gui/icons/king_nothing/item_drop.png");
+
     public static final ResourceLocation BITES_THE_DUST_PLANTED = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
             "textures/gui/icons/killer_queen/bites_the_dust_planted.png");
     public static final ResourceLocation BITES_THE_DUST_TARGET = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
@@ -522,6 +553,8 @@ public class StandIcons {
             "textures/gui/icons/bad_company/pilot_mode_exit.png");
     public static final ResourceLocation BAD_COMPANY_TACTICAL_OPTIONS = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
             "textures/gui/icons/bad_company/tactical_options.png");
+    public static final ResourceLocation BAD_COMPANY_AMMUNITION = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/bad_company/recharge.png");
 
     public static final ResourceLocation PLANET_WAVES_METEOR_SHOWER = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
             "textures/gui/icons/planet_waves/meteor_shower.png");
@@ -553,10 +586,14 @@ public class StandIcons {
             "textures/gui/icons/jjf/shoot.png");
     public static final ResourceLocation JJF_UNLOADING_ICON = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
             "textures/gui/icons/jjf/unload.png" );
+    public static final ResourceLocation JJF_LOAD_SPIT_ICON = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/jjf/load_spit.png");
     public static final ResourceLocation JJF_SPIT_ICON = ResourceLocation.fromNamespaceAndPath( Roundabout.MOD_ID,
             "textures/gui/icons/jjf/spit.png");
     public static final ResourceLocation JJF_PUNCH_ICON = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
             "textures/gui/icons/jjf/punch.png");
+    public static final ResourceLocation JJF_ARMS_MODE_ICON = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/jjf/arms_mode.png");
     public static final ResourceLocation JJF_GUARD_ICON = ResourceLocation.fromNamespaceAndPath( Roundabout.MOD_ID,
             "textures/gui/icons/jjf/guard.png" );
 
@@ -570,6 +607,8 @@ public class StandIcons {
             "textures/gui/icons/silver_chariot/fall_brace.png");
     public static final ResourceLocation SILVER_CHARIOT_VAULT = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
             "textures/gui/icons/silver_chariot/stand_ledge_grab.png");
+    public static final ResourceLocation SILVER_CHARIOT_VAULT_2 = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/silver_chariot/stand_ledge_grab_2.png");
     public static final ResourceLocation SILVER_CHARIOT_SLAB_CUTTING = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
             "textures/gui/icons/silver_chariot/slab_cutting.png");
     public static final ResourceLocation SILVER_CHARIOT_STATUE_CUTTING = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
@@ -584,10 +623,12 @@ public class StandIcons {
             "textures/gui/icons/silver_chariot/rapier_slash.png");
     public static final ResourceLocation SILVER_CHARIOT_RAPIER_SPIN = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
             "textures/gui/icons/silver_chariot/rapier_spin.png");
-    public static final ResourceLocation SILVER_CHARIOT_RAPIER_SHOT = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
-            "textures/gui/icons/silver_chariot/rapier_shot.png");
-    public static final ResourceLocation SILVER_CHARIOT_RAPIER_SHOT_PLATFORM = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
-            "textures/gui/icons/silver_chariot/rapier_shot_platform.png");
+    public static final ResourceLocation SILVER_CHARIOT_SWORD_PROJECTILE = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/silver_chariot/sword_projectile.png");
+    public static final ResourceLocation SILVER_CHARIOT_SWORD_PROJECTILE_PLATFORM = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/silver_chariot/sword_projectile_platform.png");
+    public static final ResourceLocation SILVER_CHARIOT_SWORD_PROJECTILE_TOGGLE_SWITCH = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/silver_chariot/sword_projectile_toggle_switch.png");
     public static final ResourceLocation SILVER_CHARIOT_CONTROL_MODE_ON = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
             "textures/gui/icons/silver_chariot/control_mode_on.png");
     public static final ResourceLocation SILVER_CHARIOT_CONTROL_MODE_OFF = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
@@ -868,6 +909,10 @@ public class StandIcons {
             "textures/gui/icons/manhattan_transfer/manhattan_damage_boost.png");
     public static final ResourceLocation MANHATTAN_DODGE = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
             "textures/gui/icons/manhattan_transfer/manhattan_dash.png");
+    public static final ResourceLocation CURSOR_FOLLOWING_OFF = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/manhattan_transfer/cursor_following_off.png");
+    public static final ResourceLocation CURSOR_FOLLOWING_ON = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/manhattan_transfer/cursor_following_on.png");
 
     public static final ResourceLocation BITE_FINGERS_POLPO = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
             "textures/gui/icons/black_sabbath/finger_bite_polpo.png");
@@ -883,6 +928,14 @@ public class StandIcons {
             "textures/gui/icons/black_sabbath/target_manual_selection_confirm.png");
     public static final ResourceLocation POLPO_SELECTING_TARGET_UNSELECTION = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
             "textures/gui/icons/black_sabbath/target_manual_unselection.png");
+    public static final ResourceLocation POLPO_TUTORIAL = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/black_sabbath/black_sabbath_use.png");
+    public static final ResourceLocation POLPO_WEAKNESS = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/black_sabbath/black_sabbath_weakness.png");
+    public static final ResourceLocation POLPO_INVENTORY_ATTACK = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/black_sabbath/black_sabbath_attack_slot.png");
+    public static final ResourceLocation POLPO_LIGHTER_TUTORIAL = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/black_sabbath/black_sabbath_lighter_mechanics.png");
 
     public static final ResourceLocation D4C_BETWEEN_VISION = Roundabout.location("textures/gui/icons/d4c/between_vision.png");
     public static final ResourceLocation D4C_DIMENSION_KIDNAP = Roundabout.location("textures/gui/icons/d4c/dimension_kidnap.png");
@@ -1181,8 +1234,6 @@ public class StandIcons {
 
     // gold experience icons start
 
-    public static final ResourceLocation GOLD_EXPERIENCE_PLACEHOLDER = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
-            "textures/gui/icons/gold_experience/placeholder.png");
     public static final ResourceLocation GOLD_EXPERIENCE_LIFE_PUNCH = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
             "textures/gui/icons/gold_experience/life_punch.png");
     public static final ResourceLocation GOLD_EXPERIENCE_DNA_CREATION = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
@@ -1201,8 +1252,37 @@ public class StandIcons {
             "textures/gui/icons/gold_experience/lifeform_creation.png");
     public static final ResourceLocation GOLD_EXPERIENCE_ITEM_THROW = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
             "textures/gui/icons/gold_experience/item_throw.png");
+    public static final ResourceLocation GOLD_EXPERIENCE_TREE_GROWTH = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/gold_experience/tree_growth.png");
+    public static final ResourceLocation GOLD_EXPERIENCE_ITEM_IMBUE = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/gold_experience/item_imbue.png");
+    public static final ResourceLocation GOLD_EXPERIENCE_LIFE_SENSOR = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/gold_experience/life_sensor.png");
+    public static final ResourceLocation GOLD_EXPERIENCE_BARRAGE = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/gold_experience/barrage.png");
+    public static final ResourceLocation GOLD_EXPERIENCE_DOUBLE_PUNCH = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/gold_experience/double_punch.png");
+    public static final ResourceLocation GOLD_EXPERIENCE_GUARD = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/gold_experience/guard.png");
+    public static final ResourceLocation GOLD_EXPERIENCE_KICK_BARRAGE = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/gold_experience/kick_barrage.png");
+    public static final ResourceLocation GOLD_EXPERIENCE_MINING = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/gold_experience/mining.png");
+    public static final ResourceLocation GOLD_EXPERIENCE_PUNCH = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/gold_experience/punch.png");
+    public static final ResourceLocation GOLD_EXPERIENCE_REQUIEM = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/gold_experience/requiem.png");
+    public static final ResourceLocation GOLD_EXPERIENCE_GROUND_BARRAGE = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/gold_experience/ground_barrage.png");
 
     // gold experience icons end
+
+    // spin icons start
+
+    public static final ResourceLocation SPIN_PLACEHOLDER = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
+            "textures/gui/icons/powers/spin/placeholder.png");
+
+    // spin icons end
 
     public static final ResourceLocation EMPEROR_SPEED_UP = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID,
             "textures/gui/icons/emperor/emperor_speed_up.png");

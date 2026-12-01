@@ -18,6 +18,7 @@
     "ForgeForgeGui",
     "ForgeKillsScreenInputsFix",
     "ForgeScreenEffectRenderer",
+    "ForgeSilverChariotParticleEngineMixin",
     "SaddleLayerManhattan"
   ],
   "server": [],

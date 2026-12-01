@@ -16,11 +16,35 @@ import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.event.lifecycle.FMLClientSetupEvent;
 import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.fml.loading.FMLPaths;
+import net.hydra.jojomod.worldgen.AutumnLeavesDecorator;
+import net.hydra.jojomod.worldgen.ModTreeDecorators;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.world.level.levelgen.feature.treedecorators.TreeDecoratorType;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.registries.DeferredHolder;
 
 import static net.hydra.jojomod.registry.ForgeBlocks.registerDynamicFogBlocks;
 
 @Mod(Roundabout.MOD_ID)
 public class RoundaboutModForge {
+
+    public static final DeferredRegister<TreeDecoratorType<?>> TREE_DECORATORS =
+            DeferredRegister.create(
+                    Registries.TREE_DECORATOR_TYPE,
+                    Roundabout.MOD_ID
+            );
+
+    public static final DeferredHolder<TreeDecoratorType<?>, TreeDecoratorType<AutumnLeavesDecorator>>
+            AUTUMN_LEAVES = TREE_DECORATORS.register(
+            "autumn_leaves",
+            () -> {
+                ModTreeDecorators.AUTUMN_LEAVES =
+                        new TreeDecoratorType<>(AutumnLeavesDecorator.CODEC);
+
+                return ModTreeDecorators.AUTUMN_LEAVES;
+            }
+    );
+
     public RoundaboutModForge(IEventBus bus) {
         bus.addListener(net.hydra.jojomod.networking.NeoForgeMessages::register);
         bus.addListener(ForgeNetworkHandler::registerPayloads);
@@ -58,6 +82,7 @@ public class RoundaboutModForge {
         //
         BiomeCodec.BIOME_MODIFIER_SERIALIZERS.register(bus);
         ForgeLootModifiers.LOOT_MODIFIERS.register(bus);
+        TREE_DECORATORS.register(bus);
 
         bus.addListener(this::clientSetup);
         bus.addListener(this::commonSetup);

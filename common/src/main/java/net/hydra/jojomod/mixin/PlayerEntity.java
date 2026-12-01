@@ -9,6 +9,7 @@ import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.block.StoneMaskBlock;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.client.ClientUtil;
+import net.hydra.jojomod.client.GERNetherIllusionHelper;
 import net.hydra.jojomod.entity.SilverChariotMountEntity;
 import net.hydra.jojomod.entity.pathfinding.AnubisPossessorEntity;
 import net.hydra.jojomod.entity.stand.BlackSabbathEntity;
@@ -34,6 +35,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Rotations;
 import net.minecraft.nbt.CompoundTag;
+import net.minecraft.nbt.ListTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -166,6 +168,33 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
     @Unique
     private static final EntityDataAccessor<Rotations> ROUNDABOUT$HAIR_COLOR = SynchedEntityData.defineId(Player.class,
             EntityDataSerializers.ROTATIONS);
+
+    // In your Player mixin
+    @Unique
+    private int roundabout$gerDeathLoops = 0;
+
+    @Unique
+    private ListTag roundabout$gerSavedInventory = null;
+
+    @Override
+    public int rdbt$getGerDeathLoops() {
+        return this.roundabout$gerDeathLoops;
+    }
+
+    @Override
+    public void rdbt$setGerDeathLoops(int loops) {
+        this.roundabout$gerDeathLoops = loops;
+    }
+
+    @Override
+    public ListTag rdbt$getGerSavedInventory() {
+        return this.roundabout$gerSavedInventory;
+    }
+
+    @Override
+    public void rdbt$setGerSavedInventory(ListTag inv) {
+        this.roundabout$gerSavedInventory = inv;
+    }
 
     @Unique
     public Deque<Vec3> rdbt$movementHistory = new ArrayDeque<>();
@@ -1183,12 +1212,10 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
             if (rticks < 50){
                 cir.setReturnValue(false);
             }
-        } else if (this.getVehicle() != null && this.getVehicle() instanceof SilverChariotMountEntity scme) {
-            /*
-            if (silverChariot.isSelfCarryModeActive()) {
-                cir.setReturnValue(false);
-            }
-            */
+        }
+        if (this.getVehicle() != null && this.getVehicle() instanceof SilverChariotMountEntity scme) {
+            this.setShiftKeyDown(false);
+            cir.setReturnValue(false);
         }
     }
     @Inject(method = "rideTick", at = @At(value = "HEAD"), cancellable = true)
@@ -1218,8 +1245,9 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
                     ci.cancel();
                 }
             }
-        } else if (this.getVehicle() != null && this.getVehicle() instanceof SilverChariotEntity scme) {
+        } else if (this.getVehicle() != null && this.getVehicle() instanceof SilverChariotMountEntity scme) {
             this.setShiftKeyDown(false);
+            // ci.cancel();
         }
     }
     @Inject(method = "getProjectile(Lnet/minecraft/world/item/ItemStack;)Lnet/minecraft/world/item/ItemStack;",
@@ -1236,6 +1264,24 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
                     }
                 }
                 cir.setReturnValue(this.getAbilities().instabuild ? new ItemStack(Items.IRON_INGOT) : ItemStack.EMPTY);
+                return;
+            }
+
+            //GE tree imbued arrows get prioritized for crossbows and bows
+            Predicate<ItemStack> heldPredicate = pi.getSupportedHeldProjectiles();
+            for (ItemStack stack : this.inventory.offhand) {
+                if (heldPredicate.test(stack) && PowersGoldExperience.isTreeImbuedProjectileItem(stack)) {
+                    cir.setReturnValue(stack);
+                    return;
+                }
+            }
+            Predicate<ItemStack> allPredicate = pi.getAllSupportedProjectiles();
+            for (int i = 0; i < this.inventory.getContainerSize(); i++) {
+                ItemStack stack = this.inventory.getItem(i);
+                if (allPredicate.test(stack) && PowersGoldExperience.isTreeImbuedProjectileItem(stack)) {
+                    cir.setReturnValue(stack);
+                    return;
+                }
             }
         }
     }
@@ -1568,7 +1614,7 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
     @Inject(method = "jumpFromGround", at = @At(value = "HEAD"), cancellable = true)
     protected void roundabout$Jump(CallbackInfo ci) {
         if (((StandUser) this).roundabout$isClashing() || ((StandUser) this).roundabout$getStandPowers().cancelJump()
-                || ((IFatePlayer)this).rdbt$getFatePowers().cancelJump()
+                || ((IFatePlayer)this).rdbt$getFatePowers().cancelJump() || ((StandUser)this).roundabout$getGrabberSabbath() != 0
         || FateTypes.isTransforming(this) ||
         FateTypes.takesSunlightDamage(this) && FateTypes.isInSunlight(this)
                 && !FateTypes.canCurrentlyAvoidSunlight(this)&& !FateTypes.isHidden(this)) {
@@ -1847,6 +1893,9 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
 
         roundabout$tickStandOrStandless();
         if (this.level().isClientSide()) {
+            if (ClientUtil.isPlayer(this)) {
+                GERNetherIllusionHelper.update((Player) (Object) this);
+            }
             if (MainUtil.isHoldingBanner(this)){
                 if (rdbt$flagTicks < 5){
                     rdbt$flagTicks++;
@@ -2145,6 +2194,28 @@ public abstract class PlayerEntity extends LivingEntity implements IPlayerEntity
             }
         }
     }
+
+    @Inject(
+            method = "getMainArm",
+            at = @At("HEAD"),
+            cancellable = true
+    )
+    private void roundabout$forceMainArm(CallbackInfoReturnable<HumanoidArm> cir) {
+        // If Silver Chariot is using a part 5 skin, then force the main hand to be left
+        if (roundabout$SilverChariotForceLeftArm()) {
+            cir.setReturnValue(HumanoidArm.LEFT);
+        }
+    }
+
+    @Unique
+    private boolean roundabout$SilverChariotForceLeftArm() {
+        StandUser SU = (StandUser) this;
+        if (SU.roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PowerTypes.hasStandActive(this) && PSC.hasHandsOut() && SilverChariotEntity.isPart5Skin(SU.roundabout$getStandSkin())) {
+            return true;
+        }
+        return false;
+    }
+
     @Shadow
     public HumanoidArm getMainArm() {
         return null;

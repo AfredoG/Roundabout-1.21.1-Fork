@@ -5,9 +5,7 @@ import net.hydra.jojomod.block.ModBlocks;
 import net.hydra.jojomod.event.powers.visagedata.*;
 import net.hydra.jojomod.event.powers.visagedata.aesthetician.*;
 import net.hydra.jojomod.item.*;
-import net.hydra.jojomod.item.paintings.BirthOfVenusPaintingItem;
-import net.hydra.jojomod.item.paintings.MonaLisaPaintingItem;
-import net.hydra.jojomod.item.paintings.VanGoughPaintingItem;
+import net.hydra.jojomod.item.paintings.*;
 import net.hydra.jojomod.stand.powers.*;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.effect.MobEffectInstance;
@@ -53,7 +51,7 @@ public class ForgeItems {
     public static final DeferredHolder<Item, Item> SNAKE_SKIN = addToTab(ITEMS.register("snake_skin",
             () -> new Item(new Item.Properties())));
     public static final DeferredHolder<Item, Item> SNAKE_OIL = addToTab(ITEMS.register("snake_oil",
-            () -> new DrinkableItem(new Item.Properties())));
+            () -> new DrinkableItem(new Item.Properties().stacksTo(1))));
     public static final DeferredHolder<Item, Item> SNAKE_SKIN_BOOTS = addToTab(ITEMS.register("snake_skin_boots",
             () -> new ArmorItem(SNAKE_ARMOR, ArmorItem.Type.BOOTS, new Item.Properties().durability(13))));
 
@@ -408,7 +406,109 @@ public class ForgeItems {
             () -> new BlockItem(ForgeBlocks.WOOL_STAIRS_BROWN.get(),
                     new Item.Properties()
             )));
-    public static final DeferredHolder<net.minecraft.world.item.Item, BlockItem> CULTIVATION_POT_ITEM = addToBuildingTab(ITEMS.register("cultivation_pot",
+    public static final DeferredHolder<Item, BlockItem> GINKGO_LOG_ITEM =
+            addToBuildingTab(ITEMS.register("ginkgo_log",
+                    () -> new BlockItem(ForgeBlocks.GINKGO_LOG.get(),
+                            new Item.Properties())));
+
+    public static final DeferredHolder<Item, BlockItem> GINKGO_PLANKS_ITEM =
+            addToBuildingTab(ITEMS.register("ginkgo_planks",
+                    () -> new BlockItem(ForgeBlocks.GINKGO_PLANKS.get(),
+                            new Item.Properties())));
+
+    public static final DeferredHolder<Item, BlockItem> GINKGO_LEAVES_ITEM =
+            addToBuildingTab(ITEMS.register("ginkgo_leaves",
+                    () -> new BlockItem(ForgeBlocks.GINKGO_LEAVES.get(),
+                            new Item.Properties())));
+    public static final DeferredHolder<Item, BlockItem> GINKGO_WOOD_ITEM =
+            addToBuildingTab(ITEMS.register("ginkgo_wood",
+                    () -> new BlockItem(ForgeBlocks.GINKGO_WOOD.get(),
+                            new Item.Properties())));
+
+    public static final DeferredHolder<Item, BlockItem> STRIPPED_GINKGO_WOOD_ITEM =
+            addToBuildingTab(ITEMS.register("stripped_ginkgo_wood",
+                    () -> new BlockItem(ForgeBlocks.STRIPPED_GINKGO_WOOD.get(),
+                            new Item.Properties())));
+
+    public static final DeferredHolder<Item, BlockItem> STRIPPED_GINKGO_LOG_ITEM =
+            addToBuildingTab(ITEMS.register("stripped_ginkgo_log",
+                    () -> new BlockItem(ForgeBlocks.STRIPPED_GINKGO_LOG.get(),
+                            new Item.Properties())));
+    public static final DeferredHolder<Item, BlockItem> GINKGO_SAPLING_ITEM =
+            addToBuildingTab(ITEMS.register("ginkgo_sapling",
+                    () -> new BlockItem(ForgeBlocks.GINKGO_SAPLING.get(),
+                            new Item.Properties())));
+
+    public static final DeferredHolder<Item, BlockItem> GINKGO_DOOR_ITEM =
+            addToBuildingTab(ITEMS.register("ginkgo_door",
+                    () -> new BlockItem(ForgeBlocks.GINKGO_DOOR.get(),
+                            new Item.Properties())));
+
+    public static final DeferredHolder<Item, BlockItem> FANCY_GINKGO_DOOR_ITEM =
+            addToBuildingTab(ITEMS.register("fancy_ginkgo_door",
+                    () -> new BlockItem(ForgeBlocks.FANCY_GINKGO_DOOR.get(),
+                            new Item.Properties())));
+    public static final DeferredHolder<Item, BlockItem> GINKGO_SIGN_ITEM =
+            addToBuildingTab(ITEMS.register("ginkgo_sign",
+                    () -> new SignItem(
+                            new Item.Properties().stacksTo(16),
+                            ForgeBlocks.GINKGO_SIGN.get(),
+                            ForgeBlocks.GINKGO_WALL_SIGN.get()
+                    )));
+
+    public static final DeferredHolder<Item, BlockItem> GINKGO_HANGING_SIGN_ITEM =
+            addToBuildingTab(ITEMS.register("ginkgo_hanging_sign",
+                    () -> new HangingSignItem(
+                            ForgeBlocks.GINKGO_HANGING_SIGN.get(),
+                            ForgeBlocks.GINKGO_WALL_HANGING_SIGN.get(),
+                            new Item.Properties().stacksTo(16)
+                    )));
+    public static final DeferredHolder<Item, BlockItem> GINKGO_TRAPDOOR_ITEM =
+            addToBuildingTab(ITEMS.register("ginkgo_trapdoor",
+                    () -> new BlockItem(ForgeBlocks.GINKGO_TRAPDOOR.get(),
+                            new Item.Properties())));
+    public static final DeferredHolder<Item, BlockItem> AUTUMN_LEAVES_ITEM =
+            addToBuildingTab(ITEMS.register("autumn_leaves",
+                    () -> new BlockItem(ForgeBlocks.AUTUMN_LEAVES.get(),
+                            new Item.Properties())));
+    public static final DeferredHolder<Item, BlockItem> GINKGO_STAIRS_ITEM =
+            addToBuildingTab(ITEMS.register("ginkgo_stairs",
+                    () -> new BlockItem(ForgeBlocks.GINKGO_STAIRS.get(),
+                            new Item.Properties())));
+    public static final DeferredHolder<Item, BlockItem> GINKGO_SLAB_ITEM =
+            addToBuildingTab(ITEMS.register("ginkgo_slab",
+                    () -> new BlockItem(ForgeBlocks.GINKGO_SLAB.get(),
+                            new Item.Properties())));
+    public static final DeferredHolder<Item, BlockItem> GINKGO_FENCE_ITEM =
+            addToBuildingTab(ITEMS.register("ginkgo_fence",
+                    () -> new BlockItem(ForgeBlocks.GINKGO_FENCE.get(),
+                            new Item.Properties())));
+    public static final DeferredHolder<Item, BlockItem> GINKGO_FENCE_GATE_ITEM =
+            addToBuildingTab(ITEMS.register("ginkgo_fence_gate",
+                    () -> new BlockItem(ForgeBlocks.GINKGO_FENCE_GATE.get(),
+                            new Item.Properties())));
+    public static final DeferredHolder<Item, BlockItem> GINKGO_PRESSURE_PLATE_ITEM =
+            addToBuildingTab(ITEMS.register("ginkgo_pressure_plate",
+                    () -> new BlockItem(ForgeBlocks.GINKGO_PRESSURE_PLATE.get(),
+                            new Item.Properties())));
+    public static final DeferredHolder<Item, BlockItem> GINKGO_BUTTON_ITEM =
+            addToBuildingTab(ITEMS.register("ginkgo_button",
+                    () -> new BlockItem(ForgeBlocks.GINKGO_BUTTON.get(),
+                            new Item.Properties())));
+    public static final DeferredHolder<Item, Item> GINKGO_BOAT =
+            addToBuildingTab(ITEMS.register("ginkgo_boat",
+                    () -> new GinkgoBoatItem(false,
+                            new Item.Properties().stacksTo(1))));
+
+    public static final DeferredHolder<Item, Item> GINKGO_CHEST_BOAT =
+            addToBuildingTab(ITEMS.register("ginkgo_chest_boat",
+                    () -> new GinkgoBoatItem(true,
+                            new Item.Properties().stacksTo(1))));
+    public static final DeferredHolder<Item, BlockItem> GINKGO_FALLEN_LEAVES_ITEM =
+            addToBuildingTab(ITEMS.register("ginkgo_fallen_leaves",
+                    () -> new BlockItem(ForgeBlocks.GINKGO_FALLEN_LEAVES.get(),
+                            new Item.Properties())));
+    public static final DeferredHolder<Item, BlockItem> CULTIVATION_POT_ITEM = addToBuildingTab(ITEMS.register("cultivation_pot",
             () -> new BlockItem(ForgeBlocks.CULTIVATION_POT.get(),
                     new Item.Properties()
             )));
@@ -435,7 +535,10 @@ public class ForgeItems {
     public static final DeferredHolder<Item, Item> PAINTING_BIRTH_OF_VENUS = addToBuildingTab(ITEMS.register("painting_venus",
             () -> new BirthOfVenusPaintingItem(new Item.Properties().stacksTo(1))
     ));
-    public static final DeferredHolder<net.minecraft.world.item.Item, BlockItem> GODDESS_STATUE_ITEM = addToBuildingTab(ITEMS.register("goddess_statue",
+    public static final DeferredHolder<Item, Item> PAINTING_NAUTILUS_SHELL = addToWIPTab(ITEMS.register("nautilus_shell_painting",
+            () -> new NautilusShellPaintingItem(new Item.Properties().stacksTo(1))
+    ));
+    public static final DeferredHolder<Item, BlockItem> GODDESS_STATUE_ITEM = addToBuildingTab(ITEMS.register("goddess_statue",
             () -> new BlockItem(ForgeBlocks.GODDESS_STATUE_BLOCK.get(),
                     new Item.Properties().stacksTo(1)
             )));
@@ -555,6 +658,9 @@ public class ForgeItems {
     public static final DeferredHolder<Item, Item> MAX_STAND_DISC_D4C = addToWIPTab(ITEMS.register("max_d4c_disc",
             () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersD4C(null))));
 
+    public static final DeferredHolder<Item, Item> STAND_DISC_KING_NOTHING = addToWIPTab(ITEMS.register("king_nothing_disc",
+            () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersKingNothing(null))));
+
 
 
     public static final DeferredHolder<Item, Item> SNUBNOSE_REVOLVER = addToTab(ITEMS.register("snubnose_revolver",
@@ -614,8 +720,6 @@ public class ForgeItems {
     public static final DeferredHolder<Item, Item> AJA = addToTab(ITEMS.register("aja",
             () -> new Item(new Item.Properties())));
 
-    public static final DeferredHolder<Item, Item> FANCY_LIGHTER = addToWIPTab(ITEMS.register("fancy_lighter_block",
-            () -> new FancyLighterItem(ForgeBlocks.FANCY_LIGHTER_BLOCK.get(), new Item.Properties().stacksTo(1))));
     public static final DeferredHolder<Item, Item> ULTRAVIOLET_BLASTER = addToTab(ITEMS.register("ultraviolet_blaster",
             () -> new UltravioletBlasterItem(new Item.Properties().stacksTo(1).durability(UltravioletBlasterItem.durability))));
     public static final DeferredHolder<Item, Item> WALL_STREET_SIGN_DIO_BLOCK_ITEM = addToBuildingTab(ITEMS.register("wall_street_sign_dio",
@@ -657,6 +761,8 @@ public class ForgeItems {
             () -> new BlockItem(ForgeBlocks.WALL_LANTERN.get(),
                     new Item.Properties()
             )));
+    public static final DeferredHolder<Item, Item> FANCY_LIGHTER = addToBuildingTab(ITEMS.register("fancy_lighter_block",
+            () -> new FancyLighterItem(ForgeBlocks.FANCY_LIGHTER_BLOCK.get(), new Item.Properties().stacksTo(1))));
     public static final DeferredHolder<Item, Item> GLASS_DOOR = addToBuildingTab(ITEMS.register("glass_door",
             () -> new BlockItem(ForgeBlocks.GLASS_DOOR.get(),
                     new Item.Properties()
@@ -719,8 +825,8 @@ public class ForgeItems {
                     new Item.Properties().food(ModFoodComponents.FLESH_CHUNK)
             )));
     public static final DeferredHolder<Item, Item> FLESH_BUCKET = addToBuildingTab(ITEMS.register("flesh_bucket",
-            () -> new FleshBucketItem(new Item.Properties().stacksTo(1).durability(16))));
-    public static final DeferredHolder<net.minecraft.world.item.Item, DeferredSpawnEggItem> TERRIER_SPAWN_EGG = addToTab(ITEMS.register("terrier_spawn_egg",
+            () -> new FleshBucketItem(new Item.Properties().stacksTo(1))));
+    public static final DeferredHolder<Item, DeferredSpawnEggItem> TERRIER_SPAWN_EGG = addToTab(ITEMS.register("terrier_spawn_egg",
             () -> new DeferredSpawnEggItem(ForgeEntities.TERRIER_DOG,
                     0xc9c071, 0xfffded, new Item.Properties())));
     public static final DeferredHolder<net.minecraft.world.item.Item, DeferredSpawnEggItem> FALCON_SPAWN_EGG = addToWIPTab(ITEMS.register("falcon_spawn_egg",
@@ -790,9 +896,9 @@ public class ForgeItems {
     public static final DeferredHolder<Item, Item> MAX_STAND_DISC_KILLER_QUEEN = addToDiscTab(ITEMS.register("max_killer_queen_disc",
             () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersKillerQueen(null))));
 
-    public static final DeferredHolder<Item, Item> STAND_DISC_PURPLE_HAZE = addToWIPTab(ITEMS.register("purple_haze_disc",
+    public static final DeferredHolder<Item, Item> STAND_DISC_PURPLE_HAZE = addToDiscTab(ITEMS.register("purple_haze_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersPurpleHaze(null))));
-    public static final DeferredHolder<Item, Item> MAX_STAND_DISC_PURPLE_HAZE = addToWIPTab(ITEMS.register("max_purple_haze_disc",
+    public static final DeferredHolder<Item, Item> MAX_STAND_DISC_PURPLE_HAZE = addToDiscTab(ITEMS.register("max_purple_haze_disc",
             () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersPurpleHaze(null))));
 
     public static final DeferredHolder<Item, Item> STAND_DISC_BAD_COMPANY = addToWIPTab(ITEMS.register("bad_company_disc",
@@ -872,6 +978,8 @@ public class ForgeItems {
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersGoldExperience(null))));
     public static final DeferredHolder<Item, Item> MAX_STAND_DISC_GOLD_EXPERIENCE = addToWIPTab(ITEMS.register("max_gold_experience_disc",
             () -> new MaxStandDiscItem(new Item.Properties().stacksTo(1), new PowersGoldExperience(null))));
+    public static final DeferredHolder<Item, Item> CREATIVE_STAND_DISC_GER = addToWIPTab(ITEMS.register("creative_gold_experience_requiem_disc",
+            () -> new CreativeStandDiscItem(new Item.Properties().stacksTo(1), new PowersGER(null))));
 
     public static final DeferredHolder<Item, Item> STAND_DISC_OASIS = addToWIPTab(ITEMS.register("oasis_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersOasis(null))));
@@ -900,17 +1008,17 @@ public class ForgeItems {
 
     public static final DeferredHolder<Item, Item> STAND_DISC_ACHTUNG = addToDiscTab(ITEMS.register("achtung_baby_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersAchtungBaby(null))));
+    public static final DeferredHolder<Item, Item> STAND_DISC_BLACK_SABBATH = addToDiscTab(ITEMS.register("black_sabbath_disc",
+            () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersBlackSabbath(null))));
     public static final DeferredHolder<Item, Item> STAND_DISC_MANHATTAN_TRANSFER = addToDiscTab(ITEMS.register("manhattan_transfer_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersManhattanTransfer(null))));
-    public static final DeferredHolder<Item, Item> STAND_DISC_BLACK_SABBATH = addToWIPTab(ITEMS.register("black_sabbath_disc",
-            () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersBlackSabbath(null))));
     public static final DeferredHolder<Item, Item> STAND_DISC_SURVIVOR = addToDiscTab(ITEMS.register("survivor_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersSurvivor(null))));
     public static final DeferredHolder<Item, Item> STAND_DISC_HEY_YA = addToDiscTab(ITEMS.register("hey_ya_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersHeyYa(null))));
     public static final DeferredHolder<Item, Item> STAND_DISC_MANDOM = addToDiscTab(ITEMS.register("mandom_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new PowersMandom(null))));
-    public static final DeferredHolder<Item, Item> STAND_DISC_CENTURY_BOY = addToWIPTab(ITEMS.register("20th_century_boy_disc",
+    public static final DeferredHolder<Item, Item> STAND_DISC_CENTURY_BOY = addToDiscTab(ITEMS.register("20th_century_boy_disc",
             () -> new StandDiscItem(new Item.Properties().stacksTo(1), new Powers20thCenturyBoy(null))));
 
     public static final DeferredHolder<Item, Item> STAND_DISC_CALIFORNIA_KING_BED = addToDiscTab(ITEMS.register("california_king_bed_disc",
@@ -992,8 +1100,24 @@ public class ForgeItems {
             () -> new MaskItem(new Item.Properties().stacksTo(1), new BlackPolnareffVisage(null))));
     public static final DeferredHolder<Item, Item> SPEEDWAGON_FOUNDATION_MASK = addToTab(ITEMS.register("speedwagon_foundation_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new SpeedwagonFoundationVisage(null))));
+    public static final DeferredHolder<Item, Item> POLPO_MASK = addToTab(ITEMS.register("polpo_mask",
+            () -> new MaskItem(new Item.Properties().stacksTo(1), new PolpoVisage(null))));
+    public static final DeferredHolder<Item, Item> MISTA_MASK = addToTab(ITEMS.register("mista_mask",
+            () -> new MaskItem(new Item.Properties().stacksTo(1), new MistaVisage(null))));
+    public static final DeferredHolder<Item, Item> ABBACCHIO_MASK = addToTab(ITEMS.register("abbacchio_mask",
+            () -> new MaskItem(new Item.Properties().stacksTo(1), new AbbacchioVisage(null))));
+    public static final DeferredHolder<Item, Item> FUGO_MASK = addToTab(ITEMS.register("pannacotta_fugo_mask",
+            () -> new MaskItem(new Item.Properties().stacksTo(1), new FugoVisage(null))));
+    public static final DeferredHolder<Item, Item> FUGO_FEEDBACK_MASK = addToTab(ITEMS.register("pannacotta_fugo_feedback_mask",
+            () -> new MaskItem(new Item.Properties().stacksTo(1), new FugoFeedbackVisage(null))));
     public static final DeferredHolder<Item, Item> GHIACCIO_MASK = addToTab(ITEMS.register("ghiaccio_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new GhiaccioVisage(null))));
+    public static final DeferredHolder<Item, Item> CIOCCOLATA_MASK = addToTab(ITEMS.register("cioccolata_mask",
+            () -> new MaskItem(new Item.Properties().stacksTo(1), new CioccolataVisage(null))));
+    public static final DeferredHolder<Item, Item> GIORNO_MASK = addToWIPTab(ITEMS.register("giorno_mask",
+            () -> new MaskItem(new Item.Properties().stacksTo(1), new GiornoVisage(null))));
+    public static final DeferredHolder<Item, Item> GIORNO_BOSS_MASK = addToWIPTab(ITEMS.register("giorno_boss_mask",
+            () -> new MaskItem(new Item.Properties().stacksTo(1), new GiornoBossVisage(null))));
     public static final DeferredHolder<Item, Item> BOSS_MASK = addToTab(ITEMS.register("boss_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new BossVisage(null))));
     public static final DeferredHolder<Item, Item> DIAVOLO_MASK = addToTab(ITEMS.register("diavolo_mask",
@@ -1032,6 +1156,8 @@ public class ForgeItems {
             () -> new MaskItem(new Item.Properties().stacksTo(1), new OyecomovaVisage(null))));
     public static final DeferredHolder<Item, Item> TIM_MASK = addToTab(ITEMS.register("tim_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new TimVisage(null))));
+    public static final DeferredHolder<Item, Item> MAGENTA_MAGENTA_MASK = addToTab(ITEMS.register("magenta_magenta_mask",
+            () -> new MaskItem(new Item.Properties().stacksTo(1), new MagentaMagentaVisage(null))));
     public static final DeferredHolder<Item, Item> SHERIFF_MASK = addToTab(ITEMS.register("sheriff_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new SheriffVisage(null))));
     public static final DeferredHolder<Item, Item> RINGO_MASK = addToTab(ITEMS.register("ringo_mask",
@@ -1046,27 +1172,21 @@ public class ForgeItems {
             () -> new MaskItem(new Item.Properties().stacksTo(1), new Daiya2Visage(null))));
     public static final DeferredHolder<Item, Item> HATO_MASK = addToTab(ITEMS.register("hato_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new HatoVisage(null))));
+    public static final DeferredHolder<Item, Item> NORISUKE_MASK = addToWIPTab(ITEMS.register("norisuke_mask",
+            () -> new MaskItem(new Item.Properties().stacksTo(1), new NorisukeVisage(null))));
     public static final DeferredHolder<Item, Item> LAEM_MASK = addToTab(ITEMS.register("laem_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new LaemVisage(null))));
     public static final DeferredHolder<Item, Item> JOSUKE_PART_EIGHT_MASK = addToTab(ITEMS.register("josuke_part_eight_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new JosukePartEightVisage(null))));
     public static final DeferredHolder<Item, Item> AYA_MASK = addToTab(ITEMS.register("aya_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new AyaVisage(null))));
-    public static final DeferredHolder<Item, Item> MISTA_MASK = addToTab(ITEMS.register("mista_mask",
-            () -> new MaskItem(new Item.Properties().stacksTo(1), new MistaVisage(null))));
-    public static final DeferredHolder<Item, Item> ABBACCHIO_MASK = addToTab(ITEMS.register("abbacchio_mask",
-            () -> new MaskItem(new Item.Properties().stacksTo(1), new AbbacchioVisage(null))));
-    public static final DeferredHolder<Item, Item> FUGO_MASK = addToTab(ITEMS.register("pannacotta_fugo_mask",
-            () -> new MaskItem(new Item.Properties().stacksTo(1), new FugoVisage(null))));
-    public static final DeferredHolder<Item, Item> FUGO_FEEDBACK_MASK = addToTab(ITEMS.register("pannacotta_fugo_feedback_mask",
-            () -> new MaskItem(new Item.Properties().stacksTo(1), new FugoFeedbackVisage(null))));
     public static final DeferredHolder<Item, Item> ANASUI_MASK = addToTab(ITEMS.register("anasui_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new AnasuiVisage(null))));
     public static final DeferredHolder<Item, Item> FEM_ANASUI_MASK = addToTab(ITEMS.register("fem_anasui_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new FemAnasuiVisage(null))));
     public static final DeferredHolder<Item, Item> ANAKISS_MASK = addToTab(ITEMS.register("anakiss_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new AnakissVisage(null))));
-    public static final DeferredHolder<Item, Item> BLACKMORE_MASK = addToWIPTab(ITEMS.register("blackmore_mask",
+    public static final DeferredHolder<Item, Item> BLACKMORE_MASK = addToTab(ITEMS.register("blackmore_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new BlackmoreVisage(null))));
     public static final DeferredHolder<Item, Item> GUCCIO_MASK = addToTab(ITEMS.register("guccio_mask",
             () -> new MaskItem(new Item.Properties().stacksTo(1), new GuccioVisage(null))));
@@ -1145,9 +1265,17 @@ public class ForgeItems {
 
     public static final DeferredHolder<Item, Item> ZOMBIE_HORSE_THREAD = addToWIPTab(ITEMS.register("zombie_horse_thread",
             () -> new ZombieHorseThreadItem(new Item.Properties().stacksTo(1).durability(16))));
+    public static final DeferredHolder<Item, Item> ZOMBIE_HORSE_MURAL = addToWIPTab(ITEMS.register("zombie_horse_mural_item",
+            () -> new ZombieHorseMuralItem(new Item.Properties().stacksTo(1))));
+    public static final DeferredHolder<Item, Item> PAINTING_ZOMBIE_HORSE = addToWIPTab(ITEMS.register("zombie_horse_painting_item",
+            () -> new ZombieHorsePaintingItem(new Item.Properties().stacksTo(1))));
+
+    public static final DeferredHolder<Item, Item> STEEL_BALL = addToWIPTab(ITEMS.register("steel_ball",
+            () -> new SteelBallItem(new Item.Properties().stacksTo(1))));
 
     public static final DeferredHolder<net.minecraft.world.item.Item, BlockItem> GAMBLING_TABLE_ITEM = addToWIPTab(ITEMS.register("gambling_table",
             () -> new BlockItem(ForgeBlocks.GAMBLING_TABLE.get(), new Item.Properties())));
+
 
     public static void assignStupidForge(){
         DispenserBlock.registerBehavior(ForgeItems.KNIFE.get(), DispenserRegistry.KNIFE);

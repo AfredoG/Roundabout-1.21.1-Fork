@@ -4,15 +4,18 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.SilverChariotAfterimageState;
 import net.hydra.jojomod.client.gui.PowerInventoryMenu;
 import net.hydra.jojomod.client.models.layers.ModEntityRendererClient;
 import net.hydra.jojomod.client.models.stand.SilverChariotModel;
+import net.hydra.jojomod.client.models.stand.SilverChariotPharaohModel;
 import net.hydra.jojomod.client.models.stand.StandModel;
 import net.hydra.jojomod.entity.stand.SilverChariotEntity;
 import net.hydra.jojomod.entity.stand.StandEntity;
 import net.hydra.jojomod.util.config.ConfigManager;
 import net.minecraft.client.Minecraft;
+import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
@@ -25,7 +28,9 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
+import java.util.ArrayList;
 import java.util.Deque;
+import java.util.List;
 import java.util.Random;
 
 public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRenderer<SilverChariotEntity> {
@@ -59,6 +64,14 @@ public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRende
                         this
                 )
         );
+    }
+
+    public static float unarmouredOscillationSpeed() {
+        return ConfigManager.getClientConfig().silverChariotSettings.silverChariotUnarmouredBaseOscillationSpeed * ConfigManager.getClientConfig().silverChariotSettings.silverChariotUnarmouredOscillationSpeedMultiplier * 0.01F;
+    }
+
+    public static float afterimageOscillationSpeed() {
+        return ConfigManager.getClientConfig().silverChariotSettings.silverChariotAfterimageBaseOscillationSpeed * ConfigManager.getClientConfig().silverChariotSettings.silverChariotAfterimageOscillationSpeedMultiplier * 0.01F;
     }
 
     public static ResourceLocation getSkin(byte bt) {
@@ -154,94 +167,136 @@ public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRende
             matrixStack.scale(0.87f * factor, 0.87f * factor, 0.87f * factor);
         }
 
+        float alpha = 1.0F;
+        float time = (mobEntity.tickCount + partialTicks) * 0.1F;
+        float minAlpha = 0.35F;
+        float maxAlpha = 0.85F;
+        float alphaRange = maxAlpha - minAlpha;
+        float afterimageAlpha = minAlpha +
+                (Mth.sin(time) + 1.0F) / 2.0F * alphaRange;
+
+        /*
+		if (pEntity.isRightHanded()) {
+			this.right_sword.visible = true;
+			this.left_sword.visible = false;
+		} else {
+			this.right_sword.visible = false;
+			// this.left_sword.visible = true;
+			if (pEntity.isPart5Skin() && pEntity.getAnimation() == SilverChariotEntity.SC_OFFHAND_WEAPON_SWIPE) {
+				this.left_sword.visible = false;
+			} else {
+				this.left_sword.visible = true;
+			}
+		}
+
+		if (pEntity.getHasRapier()) {
+			this.right_blade.visible = true;
+			this.left_blade.visible = true;
+		} else {
+			this.right_blade.visible = false;
+			this.left_blade.visible = false;
+		}
+		*/
+
+        if (model instanceof SilverChariotModel<SilverChariotEntity> scm) {
+            if ((mobEntity.isRemoteControlled()
+                    && mobEntity.getUser() == minecraft.player
+                    && minecraft.options.getCameraType().isFirstPerson())) {
+                scm.renderArmsOnlyForUserInFirstPersonControlMode();
+            } else {
+                scm.resetSkipDraw();
+            }
+
+            if (mobEntity.getAnimation() == StandEntity.MINING_BARRAGE) {
+                scm.bamOff();
+            } else {
+                scm.bamOn();
+            }
+
+            if (mobEntity.isRightHanded()) {
+                scm.rightSwordOn();
+                scm.leftSwordOff();
+            } else {
+                scm.rightSwordOff();
+                if (mobEntity.isPart5Skin() && mobEntity.getAnimation() == SilverChariotEntity.SC_OFFHAND_WEAPON_SWIPE) {
+                    scm.leftSwordOff();
+                } else {
+                    scm.leftSwordOn();
+                }
+            }
+
+            if (mobEntity.getHasRapier()) {
+                scm.rightBladeOn();
+                scm.leftBladeOn();
+            } else {
+                scm.rightBladeOff();
+                scm.leftBladeOff();
+            }
+        } else if (model instanceof SilverChariotPharaohModel<SilverChariotEntity> scpm) {
+            if ((mobEntity.isRemoteControlled()
+                    && mobEntity.getUser() == minecraft.player
+                    && minecraft.options.getCameraType().isFirstPerson())) {
+                scpm.renderArmsOnlyForUserInFirstPersonControlMode();
+            } else {
+                scpm.resetSkipDraw();
+            }
+
+            if (mobEntity.getAnimation() == StandEntity.MINING_BARRAGE) {
+                scpm.bamOff();
+            } else {
+                scpm.bamOn();
+            }
+
+            if (mobEntity.isRightHanded()) {
+                scpm.rightSwordOn();
+                scpm.leftSwordOff();
+            } else {
+                scpm.rightSwordOff();
+                if (mobEntity.isPart5Skin() && mobEntity.getAnimation() == SilverChariotEntity.SC_OFFHAND_WEAPON_SWIPE) {
+                    scpm.leftSwordOff();
+                } else {
+                    scpm.leftSwordOn();
+                }
+            }
+
+            if (mobEntity.getHasRapier()) {
+                scpm.rightBladeOn();
+                scpm.leftBladeOn();
+            } else {
+                scpm.rightBladeOff();
+                scpm.leftBladeOff();
+            }
+        }
+
         super.render(mobEntity, entityYaw, partialTicks, matrixStack, vertexConsumerProvider, packedLight);
         ItemStack offhandItem = mobEntity.getSilverChariotOffhandItem();
-
-        // TODO: Render item in Silver Chariot hand
-
-        // float alpha = 0.50F;
         // float alpha = ConfigManager.getClientConfig().silverChariotSettings.silverChariotAfterimageOpacity;
-        float alpha = 1.0F;
         boolean renderAfterimages = ConfigManager.getClientConfig().silverChariotSettings.silverChariotRenderAfterimages;
-        boolean renderAfterimagesInFirstPerson = ConfigManager.getClientConfig().silverChariotSettings.silverChariotShouldRenderAfterimagesForUserWhileInFirstPerson;
+        boolean renderAfterimagesInFirstPerson = ConfigManager.getClientConfig().silverChariotSettings.silverChariotShouldRenderAfterimagesWhileUserInFirstPerson;
         boolean isInPowerInventory = mobEntity.getUser() instanceof Player player && player.containerMenu instanceof PowerInventoryMenu;
-        if (!isInPowerInventory && renderAfterimages && !mobEntity.getArmoured() && mobEntity.getAfterimageStates().size() >= 2) {
-            // renderAfterimage1(mobEntity, entityYaw, partialTicks, matrixStack, vertexConsumerProvider, packedLight, alpha, 2.5D, -2.0D, -1.5D);
-            // renderAfterimage1(mobEntity, entityYaw, partialTicks, matrixStack, vertexConsumerProvider, packedLight, alpha, 1.5D, -2.0D, 3.5D);
-            // renderAfterimage1(mobEntity, entityYaw, partialTicks, matrixStack, vertexConsumerProvider, packedLight, alpha, -1.5D, -2.0D, 3.5D);
-            // renderAfterimage1(mobEntity, entityYaw, partialTicks, matrixStack, vertexConsumerProvider, packedLight, alpha, -2.5D, -2.0D, -1.5D);
-            // this.model.setAlpha(alpha);
-            this.model.stand.visible = !(renderAfterimagesInFirstPerson
+        boolean isStandVisible = this.model.stand.visible;
+        LocalPlayer lp = Minecraft.getInstance().player;
+        if (ClientUtil.canSeeStands(lp) && !isInPowerInventory && renderAfterimages && !mobEntity.getArmoured() && mobEntity.getAfterimageStates().size() >= 2) {
+            this.model.stand.visible = !(!renderAfterimagesInFirstPerson
                     && mobEntity.getUser() == minecraft.player
                     && minecraft.options.getCameraType().isFirstPerson());
+            if (model instanceof SilverChariotModel<SilverChariotEntity> scm) {
+                scm.resetSkipDraw();
+            } else if (model instanceof SilverChariotPharaohModel<SilverChariotEntity> scpm) {
+                scpm.resetSkipDraw();
+            }
             this.renderAfterimages(mobEntity, entityYaw, partialTicks, matrixStack, vertexConsumerProvider, packedLight, alpha);
-            this.model.stand.visible = true;
+            this.model.stand.visible = isStandVisible;
+            /*
             this.model.head.visible = !(mobEntity.isRemoteControlled()
                     && mobEntity.getUser() == minecraft.player
                     && minecraft.options.getCameraType().isFirstPerson());
+
+             */
         }
         // this.model.setAlpha(1f);
         // this.model.getHead().visible = true;
         // super.render(mobEntity, entityYaw, partialTicks, matrixStack, vertexConsumerProvider, packedLight);
-    }
-
-    public void renderAfterimage1(SilverChariotEntity mobEntity, float f, float g, PoseStack matrixStack, MultiBufferSource vertexConsumerProvider, int i, float alpha, double x, double y, double z) {
-
-        matrixStack.pushPose();
-
-        this.setupRotations(mobEntity, matrixStack, mobEntity.tickCount + g, f, g, mobEntity.getScale());
-        this.scale(mobEntity, matrixStack, g);
-        matrixStack.mulPose((Axis.ZP.rotationDegrees(-180.0F)));
-        matrixStack.translate(x, y, z);
-
-        // VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderType.entityTranslucent(getTextureLocation(mobEntity)));
-        VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(mobEntity)));
-        this.model.renderToBuffer(matrixStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY, net.minecraft.util.FastColor.ARGB32.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F));
-        matrixStack.popPose();
-    }
-
-    public void renderOffhandItem(SilverChariotEntity mobEntity, float f, float g, PoseStack matrixStack, MultiBufferSource vertexConsumerProvider, int i) {
-        StandModel<SilverChariotEntity> model = this.getModel();
-
-        matrixStack.pushPose();
-
-        Minecraft minecraft = Minecraft.getInstance();
-
-        minecraft.getItemRenderer().renderStatic(
-                mobEntity.getOffhandItem(),
-                ItemDisplayContext.THIRD_PERSON_LEFT_HAND,
-                i,
-                OverlayTexture.NO_OVERLAY,
-                matrixStack,
-                vertexConsumerProvider,
-                mobEntity.level(),
-                mobEntity.getId()
-        );
-
-        matrixStack.popPose();
-    }
-
-    private Random rand = new Random();
-
-    public static Vec3 interpolate(
-            SilverChariotAfterimageState oldState,
-            SilverChariotAfterimageState newState,
-            float partialTick
-    ) {
-        return oldState.getPos().lerp(newState.getPos(), partialTick);
-    }
-
-    private void renderAfterimage1(
-            SilverChariotEntity mobEntity,
-            Deque<SilverChariotAfterimageState> deque,
-            int moment,
-            float alpha,
-            float partialTick,
-            PoseStack matrixStack,
-            MultiBufferSource vertexConsumerProvider,
-            int i
-    ) {
-
     }
 
     public void renderAfterimages(
@@ -264,8 +319,19 @@ public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRende
         float initOffset = -1.6F;
         float offsetSpacing = 0.8F;
 
-        for (SilverChariotAfterimageState state : mobEntity.getAfterimageStates()) {
-            Vec3 prevPos = state.getPos();
+        List<SilverChariotAfterimageState> states = new ArrayList<>(mobEntity.getAfterimageStates());
+
+        int count = Math.min(SilverChariotEntity.AFTERIMAGE_MAX_AMOUNT, states.size());
+
+        // for (SilverChariotAfterimageState state : mobEntity.getAfterimageStates()) {
+        for (int j = 0; j < count; j++) {
+            SilverChariotAfterimageState state = states.get(j);
+            // Vec3 prevPos = state.getPos();
+            Vec3 prevPos = getInterpolatedFakePos(
+                    mobEntity,
+                    index,
+                    g
+            );
             float prevXRot = state.getXRot();
             float prevYRot = state.getYRot();
 
@@ -283,67 +349,73 @@ public class SilverChariotBaseRenderer<T extends StandEntity> extends StandRende
             this.scale(mobEntity, matrixStack, g);
 
             VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderType.entityTranslucent(getTextureLocation(mobEntity)));
-            // VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(mobEntity)));
             // this.model.head.visible = true;
-            this.model.renderToBuffer(matrixStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY, net.minecraft.util.FastColor.ARGB32.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F));
+
+            // float trailAlpha = alpha * (1.0F - (float) index / total);
+
+            float time = (mobEntity.tickCount + g) * unarmouredOscillationSpeed() + index * afterimageOscillationSpeed();
+
+            float t = time + index * 0.5F;
+            float minAlpha = 0.35F;
+            float maxAlpha = 0.85F;
+            float alphaRange = maxAlpha - minAlpha;
+            float afterimageAlpha = minAlpha +
+                    (Mth.sin(t) + 1.0F) / 2.0F * alphaRange;
+
+            this.model.renderAfterimage(matrixStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY, net.minecraft.util.FastColor.ARGB32.colorFromFloat(afterimageAlpha, 1.0F, 1.0F, 1.0F));
             matrixStack.popPose();
+            index++;
+            /*
             index += 1;
             index = index % 5;
             if (index % 5 == 2) {
                 index += 1;
             }
+            */
         }
     }
 
-    public void renderAfterimages1(
-            SilverChariotEntity mobEntity,
-            float entityYaw,
-            float g,
-            PoseStack matrixStack,
-            MultiBufferSource vertexConsumerProvider,
-            int i,
-            float alpha) {
-        Vec3 currentPos = mobEntity.getPosition(g);
-        // Vec3 currentPos = mobEntity.position();
-        int index = 0;
+    public void renderAfterimagesIdle() {
 
-        float yaw = (float) Math.toRadians(-mobEntity.getYRot());
+    }
 
-        float xOffset = Mth.cos(yaw);
-        float zOffset = Mth.sin(yaw);
+    private Vec3 getInterpolatedFakePos(SilverChariotEntity mobEntity, int posIndex, float pt) {
+        List<SilverChariotAfterimageState> states =
+                new ArrayList<>(mobEntity.getAfterimageStates());
 
-        float initOffset = -1.6F;
-        float offsetSpacing = 0.8F;
-
-        for (SilverChariotAfterimageState state : mobEntity.getAfterimageStates()) {
-            Vec3 prevPos = state.getPos();
-            float prevXRot = state.getXRot();
-            float prevYRot = state.getYRot();
-
-            Vec3 relativePos = prevPos.subtract(currentPos);
-
-            matrixStack.pushPose();
-            matrixStack.translate(
-                    relativePos.x,
-                    relativePos.y + 1.5D,
-                    relativePos.z
-            );
-            this.setupRotations(mobEntity, matrixStack, mobEntity.tickCount + g, entityYaw, g, mobEntity.getScale());
-            // this.setupRotations(mobEntity, matrixStack, g, entityYaw, g, mobEntity.getScale());
-            matrixStack.mulPose((Axis.ZP.rotationDegrees(180.0F)));
-            this.scale(mobEntity, matrixStack, g);
-
-            // VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderType.entityTranslucent(getTextureLocation(mobEntity)));
-            VertexConsumer vertexConsumer = vertexConsumerProvider.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(mobEntity)));
-            // this.model.head.visible = true;
-            this.model.renderToBuffer(matrixStack, vertexConsumer, i, OverlayTexture.NO_OVERLAY, net.minecraft.util.FastColor.ARGB32.colorFromFloat(alpha, 1.0F, 1.0F, 1.0F));
-            matrixStack.popPose();
-            index += 1;
-            index = index % 5;
-            if (index % 5 == 2) {
-                index += 1;
-            }
+        if (states.isEmpty()) {
+            return mobEntity.getPosition(pt);
         }
+
+        posIndex = Mth.clamp(posIndex, 0, states.size() - 1);
+
+        Vec3 currPos = states.get(posIndex).getPos();
+
+        if (posIndex + 1 >= states.size()) {
+            return currPos;
+        }
+
+        Vec3 nextPos = states.get(posIndex + 1).getPos();
+
+        float speed = ConfigManager.getClientConfig().silverChariotSettings.silverChariotAfterimageBaseSpeed * ConfigManager.getClientConfig().silverChariotSettings.silverChariotAfterimageSpeedMultiplier * 0.01F;
+
+        float progress = speed * (
+                mobEntity.getAfterImageTicks() + pt
+        ) / (float) SilverChariotEntity.AFTERIMAGE_TICK_INTERVAL;
+
+        progress = Mth.clamp(progress, 0.0F, 1.0F);
+
+        return currPos.lerp(nextPos, 1.0F - progress);
+    }
+
+    private Random rand = new Random();
+
+    public static Vec3 interpolate(
+            SilverChariotAfterimageState oldState,
+            SilverChariotAfterimageState newState,
+            float partialTick
+    ) {
+        return oldState.getPos().lerp(newState.getPos(), partialTick);
     }
 
     @Nullable

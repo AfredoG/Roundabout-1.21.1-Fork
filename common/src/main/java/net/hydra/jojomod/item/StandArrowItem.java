@@ -65,10 +65,10 @@ public class StandArrowItem extends RoundaboutArrowItem {
             CompoundTag tag = $$3.isEmpty() ? null : net.hydra.jojomod.util.ItemData.element($$3, "StandDisc");
             CompoundTag tag2 = tag != null ? tag.getCompound("DiscItem") : null;
             if (tag2 != null) {
-                if ($$1.isCrouching() && !ConfigManager.getAdvancedConfig().standArrowSecondaryPoolv9.isEmpty()) {
+                if ($$1.isCrouching() && !ConfigManager.getAdvancedConfig().standArrowSecondaryPoolv11.isEmpty()) {
                     int reroll = ClientNetworking.getAppropriateConfig().itemSettings.levelsToRerollStandWithArrow;
                     if ($$1.experienceLevel >= reroll || $$1.isCreative()) {
-                        if (ConfigManager.getAdvancedConfig().standArrowSecondaryPoolv9.isEmpty()) {
+                        if (ConfigManager.getAdvancedConfig().standArrowSecondaryPoolv11.isEmpty()) {
                             if (!$$1.isCreative()) {
                                 $$1.giveExperienceLevels(-reroll);
                             }
@@ -97,7 +97,7 @@ public class StandArrowItem extends RoundaboutArrowItem {
                 }
                 return InteractionResultHolder.consume($$3);
             } else {
-                if (ConfigManager.getAdvancedConfig().standArrowSecondaryPoolv9.isEmpty()) {
+                if (ConfigManager.getAdvancedConfig().standArrowSecondaryPoolv11.isEmpty()) {
                     if (!$$0.isClientSide) {
                         rollStand($$0, $$1, $$3, true);
                         return InteractionResultHolder.consume($$3);
@@ -269,6 +269,11 @@ public class StandArrowItem extends RoundaboutArrowItem {
             }
         } else {
             C2SPacketUtil.trySingleBytePacket(PacketDataIndex.SINGLE_BYTE_ITEM_STOP_SOUND);
+            if (!((StandUser) $$2).roundabout$getStandDisc().isEmpty()) {
+                if (((StandUser) $$2).roundabout$getStandPowers().canUseStandArrow()) {
+                    ((StandUser) $$2).roundabout$getStandPowers().onStandArrowUseClient();
+                }
+            }
         }
     }
 
@@ -328,7 +333,9 @@ public class StandArrowItem extends RoundaboutArrowItem {
             ((StandUser) target).roundabout$setActive(false);
             ((StandUser) target).roundabout$setStandDisc(discStack.copy());
             ((StandUser) target).roundabout$getStandPowers().rollSkin();
-            ((StandUser) target).roundabout$summonStand(target.level(),true,false);
+            if(((StandUser)target).roundabout$getGrabberSabbath() == 0) {
+                ((StandUser) target).roundabout$summonStand(target.level(), true, false);
+            }
             return true;
         }
         return false;

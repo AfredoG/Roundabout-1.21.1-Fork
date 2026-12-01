@@ -19,6 +19,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.effect.MobEffect;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.zetalasis.hjson.JsonValue;
@@ -26,7 +27,9 @@ import net.zetalasis.hjson.JsonValue;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 
 public abstract class ConfigManager {
     public static final Gson GSON = new GsonBuilder().setFieldNamingPolicy(FieldNamingPolicy.LOWER_CASE_WITH_UNDERSCORES)
@@ -94,8 +97,15 @@ public abstract class ConfigManager {
                             ResourceLocation.fromNamespaceAndPath(split[2], split[3]);
 
                     Block sourceBlock = BuiltInRegistries.BLOCK.get(sourceId);
+                    if (sourceBlock == Blocks.AIR && !sourceId.toString().equals("minecraft:air")) {
+                        Roundabout.LOGGER.warn("Invalid freezable block entry: source block '{}' does not exist", sourceId);
+                        continue;
+                    }
                     Block targetBlock = BuiltInRegistries.BLOCK.get(targetId);
-
+                    if (targetBlock == Blocks.AIR && !targetId.toString().equals("minecraft:air")) {
+                        Roundabout.LOGGER.warn("Invalid freezable block entry: source block '{}' does not exist", sourceId);
+                        continue;
+                    }
 
                     MainUtil.FREEZABLE_BLOCKS.put(sourceBlock, targetBlock);
 
@@ -135,10 +145,245 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().silverChariotBlocksToSlabs != null)
+        if (getAdvancedConfig().kingNothingBlockFormPredictionsV4 != null) {
+            MainUtil.KING_NOTHING_BLOCK_FORM_PREDICT.clear();
+            for (String entry : getAdvancedConfig().kingNothingBlockFormPredictionsV4) {
+                try {
+                    String[] split = entry.split(":");
+
+                    if (split.length != 4) {
+                        Roundabout.LOGGER.warn("Invalid block form predict entry: {}", entry);
+                        continue;
+                    }
+
+                    ResourceLocation sourceId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(split[0], split[1]);
+                    Item sourceItem = BuiltInRegistries.ITEM.get(sourceId);
+                    if (sourceItem.equals(Items.AIR)) {
+                        Roundabout.LOGGER.warn("Invalid block form predict input: {}", sourceId);
+                        continue;
+                    }
+                    ResourceLocation targetId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(split[2], split[3]);
+                    Block targetBlock = BuiltInRegistries.BLOCK.get(targetId);
+                    if (targetBlock.asItem().equals(Items.AIR) || targetBlock.equals(Blocks.AIR)
+                            || targetBlock.defaultDestroyTime() < 0) {
+                        Roundabout.LOGGER.warn("Invalid block form predict output: {}", targetId);
+                        continue;
+                    }
+                    MainUtil.KING_NOTHING_BLOCK_FORM_PREDICT.put(sourceItem, targetBlock);
+                } catch (Exception e) {
+                    Roundabout.LOGGER.error("Failed to parse block form predict entry '{}'", entry, e);
+                }
+            }
+        }
+
+        if (getAdvancedConfig().kingNothingEntityFormPredictionsV5 != null) {
+            MainUtil.KING_NOTHING_ENTITY_FORM_PREDICT.clear();
+            for (String entry : getAdvancedConfig().kingNothingEntityFormPredictionsV5) {
+                try {
+                    String[] split = entry.split(":");
+
+                    if (split.length != 4) {
+                        Roundabout.LOGGER.warn("Invalid entity form predict entry: {}", entry);
+                        continue;
+                    }
+
+                    ResourceLocation sourceId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(split[0], split[1]);
+                    Item sourceItem = BuiltInRegistries.ITEM.get(sourceId);
+                    if (sourceItem.equals(Items.AIR)) {
+                        Roundabout.LOGGER.warn("Invalid entity form predict input: {}", sourceId);
+                        continue;
+                    }
+                    if (MainUtil.KING_NOTHING_BLOCK_FORM_PREDICT.containsKey(sourceItem)) {
+                        Roundabout.LOGGER.warn("Form predict input '{}' is already in the block form predict list", sourceId);
+                        continue;
+                    }
+                    ResourceLocation targetId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(split[2], split[3]);
+                    EntityType<?> targetEntity = BuiltInRegistries.ENTITY_TYPE.get(targetId);
+                    if ((targetEntity.equals(EntityType.PIG) && !targetId.equals(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecraft", "pig")))
+                            || targetEntity.equals(EntityType.PLAYER)) {
+                        Roundabout.LOGGER.warn("Invalid entity form predict output: {}", targetId);
+                        continue;
+                    }
+                    MainUtil.KING_NOTHING_ENTITY_FORM_PREDICT.put(sourceItem, targetEntity);
+                } catch (Exception e) {
+                    Roundabout.LOGGER.error("Failed to parse entity form predict entry '{}'", entry, e);
+                }
+            }
+        }
+
+        if (getAdvancedConfig().kingNothingBlockGroupsV4 != null) {
+            MainUtil.KING_NOTHING_BLOCK_GROUPS.clear();
+            MainUtil.KING_NOTHING_BLOCK_KEYS.clear();
+            for (String entry : getAdvancedConfig().kingNothingBlockGroupsV4) {
+                try {
+                    String[] split = entry.split(":");
+                    if (split.length != 3) {
+                        Roundabout.LOGGER.warn("Invalid block group entry: {}", entry);
+                        continue;
+                    }
+                    String groupID = split[0];
+                    Set<Block> group = new HashSet<>();
+                    boolean groupIsPresent = false;
+                    if (MainUtil.KING_NOTHING_BLOCK_GROUPS.containsKey(groupID)) {
+                        group = MainUtil.KING_NOTHING_BLOCK_GROUPS.get(groupID);
+                        groupIsPresent = true;
+                    }
+                    ResourceLocation targetId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(split[1], split[2]);
+                    Block targetBlock = BuiltInRegistries.BLOCK.get(targetId);
+                    if (targetBlock.equals(Blocks.AIR)
+                            || targetBlock.defaultDestroyTime() < 0 || group.contains(targetBlock)) {
+                        Roundabout.LOGGER.warn("Invalid block group value: {}", targetBlock);
+                        continue;
+                    }
+                    MainUtil.KING_NOTHING_BLOCK_KEYS.put(targetBlock, groupID);
+                    group.add(targetBlock);
+                    if (!groupIsPresent) {
+                        MainUtil.KING_NOTHING_BLOCK_GROUPS.put(groupID, group);
+                    }
+                } catch (Exception e) {
+                    Roundabout.LOGGER.error("Failed to parse block group entry '{}'", entry, e);
+                }
+            }
+        }
+
+        if (getAdvancedConfig().kingNothingEntityGroupsV2 != null) {
+            MainUtil.KING_NOTHING_ENTITY_GROUPS.clear();
+            MainUtil.KING_NOTHING_ENTITY_KEYS.clear();
+            for (String entry : getAdvancedConfig().kingNothingEntityGroupsV2) {
+                try {
+                    String[] split = entry.split(":");
+                    if (split.length != 3) {
+                        Roundabout.LOGGER.warn("Invalid entity group entry: {}", entry);
+                        continue;
+                    }
+                    String groupID = split[0];
+                    Set<EntityType<?>> group = new HashSet<>();
+                    boolean groupIsPresent = false;
+                    if (MainUtil.KING_NOTHING_ENTITY_GROUPS.containsKey(groupID)) {
+                        group = MainUtil.KING_NOTHING_ENTITY_GROUPS.get(groupID);
+                        groupIsPresent = true;
+                    }
+                    ResourceLocation targetId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(split[1], split[2]);
+                    EntityType<?> targetEntity = BuiltInRegistries.ENTITY_TYPE.get(targetId);
+                    if ((targetEntity.equals(EntityType.PIG) && !targetId.equals(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecraft", "pig"))
+                            || targetEntity.equals(EntityType.PLAYER) || group.contains(targetEntity))) {
+                        Roundabout.LOGGER.warn("Invalid entity group value: {}", targetEntity);
+                        continue;
+                    }
+                    MainUtil.KING_NOTHING_ENTITY_KEYS.put(targetEntity, groupID);
+                    group.add(targetEntity);
+                    if (!groupIsPresent) {
+                        MainUtil.KING_NOTHING_ENTITY_GROUPS.put(groupID, group);
+                    }
+                } catch (Exception e) {
+                    Roundabout.LOGGER.error("Failed to parse entity group entry '{}'", entry, e);
+                }
+            }
+        }
+
+        if (getAdvancedConfig().kingNothingBlockSniffBlacklist != null) {
+            MainUtil.kingNothingBlockSniffBlacklist.clear();
+            MainUtil.kingNothingBlockSniffBlacklist.addAll(getAdvancedConfig().kingNothingBlockSniffBlacklist);
+        }
+
+        if (getAdvancedConfig().kingNothingMobSniffBlacklistv2 != null) {
+            MainUtil.kingNothingMobSniffBlacklist.clear();
+            MainUtil.kingNothingMobSniffBlacklist.addAll(getAdvancedConfig().kingNothingMobSniffBlacklistv2);
+        }
+
+        if (getAdvancedConfig().kingNothingBlockSniffOverridesV3 != null) {
+            MainUtil.KING_NOTHING_BLOCK_SNIFF_OVERRIDES.clear();
+            for (String entry : getAdvancedConfig().kingNothingBlockSniffOverridesV3) {
+                try {
+                    String[] split = entry.split(":");
+
+                    if (split.length != 4) {
+                        Roundabout.LOGGER.warn("Invalid block sniff override entry: {}", entry);
+                        continue;
+                    }
+
+                    ResourceLocation sourceId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(split[0], split[1]);
+                    Block sourceItem = BuiltInRegistries.BLOCK.get(sourceId);
+                    if (sourceItem.equals(Blocks.AIR)) {
+                        Roundabout.LOGGER.warn("Invalid block sniff override input: {}", sourceId);
+                        continue;
+                    }
+                    ResourceLocation targetId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(split[2], split[3]);
+                    Block targetBlock = BuiltInRegistries.BLOCK.get(targetId);
+                    if (targetBlock.asItem().equals(Items.AIR) || targetBlock.equals(Blocks.AIR)
+                            || targetBlock.defaultDestroyTime() < 0) {
+                        Roundabout.LOGGER.warn("Invalid block sniff override output: {}", targetId);
+                        continue;
+                    }
+                    MainUtil.KING_NOTHING_BLOCK_SNIFF_OVERRIDES.put(sourceItem, targetBlock);
+                } catch (Exception e) {
+                    Roundabout.LOGGER.error("Failed to parse block sniff override entry '{}'", entry, e);
+                }
+            }
+        }
+
+        if (getAdvancedConfig().kingNothingEntitySniffOverridesv2 != null) {
+            MainUtil.KING_NOTHING_ENTITY_SNIFF_OVERRIDES.clear();
+            for (String entry : getAdvancedConfig().kingNothingEntitySniffOverridesv2) {
+                try {
+                    String[] split = entry.split(":");
+
+                    if (split.length != 4) {
+                        Roundabout.LOGGER.warn("Invalid entity sniff override entry: {}", entry);
+                        continue;
+                    }
+
+                    ResourceLocation sourceId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(split[0], split[1]);
+                    EntityType<?> sourceType = BuiltInRegistries.ENTITY_TYPE.get(sourceId);
+                    if ((sourceType.equals(EntityType.PIG) && !sourceId.equals(
+                            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecraft", "pig"))) || sourceType.equals(EntityType.PLAYER)) {
+                        Roundabout.LOGGER.warn("Invalid entity sniff override input: {}", sourceId);
+                        continue;
+                    }
+                    ResourceLocation targetId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(split[2], split[3]);
+                    EntityType<?> targetType = BuiltInRegistries.ENTITY_TYPE.get(targetId);
+                    if ((targetType.equals(EntityType.PIG) && !targetId.equals(
+                            net.minecraft.resources.ResourceLocation.fromNamespaceAndPath("minecraft", "pig"))) || sourceType.equals(EntityType.PLAYER)) {
+                        Roundabout.LOGGER.warn("Invalid entity sniff override input: {}", targetId);
+                        continue;
+                    }
+                    MainUtil.KING_NOTHING_ENTITY_SNIFF_OVERRIDES.put(sourceType, targetType);
+                } catch (Exception e) {
+                    Roundabout.LOGGER.error("Failed to parse block sniff override entry '{}'", entry, e);
+                }
+            }
+        }
+
+        if (getAdvancedConfig().silverChariotRapierSlashBreakableBlocks != null) {
+            MainUtil.SILVER_CHARIOT_RAPIER_SLASH_BREAKABLE_BLOCKS.clear();
+            for (String entry : getAdvancedConfig().silverChariotRapierSlashBreakableBlocks) {
+                try {
+                    String[] split = entry.split(":");
+                    if (split.length != 2) {
+                        Roundabout.LOGGER.warn("Invalid rapier slash breakable block entry: {}", entry);
+                        continue;
+                    }
+                    ResourceLocation sourceId = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(split[0], split[1]);
+                    Block sourceBlock = BuiltInRegistries.BLOCK.get(sourceId);
+
+                    if (
+                            sourceBlock.equals(Blocks.AIR)
+                    ) {
+                        Roundabout.LOGGER.warn("Invalid rapier slash breakable block entry: {}", entry);
+                        continue;
+                    }
+
+                    MainUtil.SILVER_CHARIOT_RAPIER_SLASH_BREAKABLE_BLOCKS.add(sourceBlock);
+                } catch (Exception e) {
+                    Roundabout.LOGGER.error("Failed to parse rapier slash breakable block entry '{}'", entry, e);
+                }
+            }
+        }
+
+        if (getAdvancedConfig().silverChariotBlocksToSlabsV2 != null)
         {
             MainUtil.SILVER_CHARIOT_BLOCK_TO_SLAB.clear();
-            for (String entry : getAdvancedConfig().silverChariotBlocksToSlabs)
+            for (String entry : getAdvancedConfig().silverChariotBlocksToSlabsV2)
             {
                 try
                 {
@@ -159,6 +404,7 @@ public abstract class ConfigManager {
                             || targetBlock.equals(Blocks.AIR)
                     ) {
                         Roundabout.LOGGER.warn("Invalid whole block to slab block entry: {}", entry);
+                        continue;
                     }
 
                     MainUtil.SILVER_CHARIOT_BLOCK_TO_SLAB.put(sourceBlock, targetBlock);
@@ -186,6 +432,7 @@ public abstract class ConfigManager {
                                     sourceBlock.equals(Blocks.AIR)
                     ) {
                         Roundabout.LOGGER.warn("Invalid statue material block entry: {}", entry);
+                        continue;
                     }
 
                     MainUtil.SILVER_CHARIOT_STATUE_MATERIAL_BLOCKS.add(sourceBlock);
@@ -195,9 +442,9 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().purpleHazeDecayBlocksAndRatesV2 != null) {
+        if (getAdvancedConfig().purpleHazeDecayBlocksAndRatesV5 != null) {
             MainUtil.PURPLE_HAZE_DECAY_BLOCKS.clear();
-            for (String entry : getAdvancedConfig().purpleHazeDecayBlocksAndRatesV2) {
+            for (String entry : getAdvancedConfig().purpleHazeDecayBlocksAndRatesV5) {
                 try {
                     String[] split = entry.split(":");
                     if (split.length != 5) {
@@ -208,7 +455,15 @@ public abstract class ConfigManager {
                     ResourceLocation targetId = ResourceLocation.fromNamespaceAndPath(split[2],split[3]);
                     Float decayRate = Float.parseFloat(split[4]);
                     Block sourceBlock = BuiltInRegistries.BLOCK.get(sourceId);
+                    if (sourceBlock == Blocks.AIR && !sourceId.toString().equals("minecraft:air")) {
+                        Roundabout.LOGGER.warn("Invalid Purple Haze block decay entry: source block '{}' does not exist", sourceId);
+                        continue;
+                    }
                     Block targetBlock = BuiltInRegistries.BLOCK.get(targetId);
+                    if (targetBlock == Blocks.AIR && !targetId.toString().equals("minecraft:air")) {
+                        Roundabout.LOGGER.warn("Invalid Purple Haze block decay entry: target block '{}' does not exist", targetId);
+                        continue;
+                    }
                     MainUtil.PURPLE_HAZE_DECAY_BLOCKS.put(sourceBlock, targetBlock);
                     MainUtil.PURPLE_HAZE_DECAY_RATE.put(sourceBlock, decayRate);
                 }
@@ -244,6 +499,22 @@ public abstract class ConfigManager {
                 }
             }
         }
+        if (getAdvancedConfig().goldExperienceDisguiseItemsv1 != null) {
+            MainUtil.GOLD_EXPERIENCE_DISGUISE_ITEMS.clear();
+            for (String entry : getAdvancedConfig().goldExperienceDisguiseItemsv1) {
+                try {
+                    ResourceLocation itemId = ResourceLocation.tryParse(entry);
+                    if (itemId == null || !BuiltInRegistries.ITEM.containsKey(itemId)) {
+                        Roundabout.LOGGER.warn("Invalid Gold Experience disguise item entry: {}", entry);
+                        continue;
+                    }
+                    Item item = BuiltInRegistries.ITEM.get(itemId);
+                    MainUtil.GOLD_EXPERIENCE_DISGUISE_ITEMS.add(item);
+                } catch (Exception e) {
+                    Roundabout.LOGGER.error("Failed to parse Gold Experience disguise item entry '{}'", entry, e);
+                }
+            }
+        }
     }
     public static void loadThrownItemDestructionBlacklist()
     {
@@ -265,10 +536,10 @@ public abstract class ConfigManager {
             MainUtil.standBlockGrabBlacklist.clear();
             MainUtil.standBlockGrabBlacklist.addAll(getAdvancedConfig().standBlockGrabBlacklist);
         }
-        if (getAdvancedConfig().standDisassemblyBlacklistv2 != null)
+        if (getAdvancedConfig().standDisassemblyBlacklistv3 != null)
         {
             MainUtil.standDisassemblyBlacklist.clear();
-            MainUtil.standDisassemblyBlacklist.addAll(getAdvancedConfig().standDisassemblyBlacklistv2);
+            MainUtil.standDisassemblyBlacklist.addAll(getAdvancedConfig().standDisassemblyBlacklistv3);
         }
         if (getAdvancedConfig().lootPoolForD4CChests != null)
         {
@@ -405,11 +676,11 @@ public abstract class ConfigManager {
 
     public static void loadStandArrowPool()
     {
-        if (getAdvancedConfig().standArrowPoolv9 != null)
+        if (getAdvancedConfig().standArrowPoolv10 != null)
         {
             ModItems.STAND_ARROW_POOL.clear();
 
-            for (String disc : getAdvancedConfig().standArrowPoolv9)
+            for (String disc : getAdvancedConfig().standArrowPoolv10)
             {
                 String[] split = disc.split(":");
 
@@ -430,11 +701,11 @@ public abstract class ConfigManager {
                 }
             }
         }
-        if (getAdvancedConfig().naturalStandUserMobPoolv12 != null)
+        if (getAdvancedConfig().naturalStandUserMobPoolv13 != null)
         {
             ModItems.STAND_ARROW_POOL_FOR_MOBS.clear();
 
-            for (String disc : getAdvancedConfig().naturalStandUserMobPoolv12)
+            for (String disc : getAdvancedConfig().naturalStandUserMobPoolv13)
             {
                 String[] split = disc.split(":");
 
@@ -455,7 +726,7 @@ public abstract class ConfigManager {
                 }
             }
         }
-        if (getAdvancedConfig().humanoidOnlyStandUserMobPoolv3 != null)
+        if (getAdvancedConfig().humanoidOnlyStandUserMobPoolv4 != null)
         {
             ModItems.STAND_ARROW_POOL_FOR_HUMANOID_MOBS.clear();
 
@@ -463,7 +734,7 @@ public abstract class ConfigManager {
                 ModItems.STAND_ARROW_POOL_FOR_HUMANOID_MOBS.addAll(ModItems.STAND_ARROW_POOL_FOR_MOBS);
             }
 
-            for (String disc : getAdvancedConfig().humanoidOnlyStandUserMobPoolv3)
+            for (String disc : getAdvancedConfig().humanoidOnlyStandUserMobPoolv4)
             {
                 String[] split = disc.split(":");
 
@@ -486,11 +757,11 @@ public abstract class ConfigManager {
             }
         }
 
-        if (getAdvancedConfig().standArrowSecondaryPoolv9 != null)
+        if (getAdvancedConfig().standArrowSecondaryPoolv11 != null)
         {
             ModItems.STAND_ARROW_SECONDARY_STAND_POOL.clear();
 
-            for (String disc : getAdvancedConfig().standArrowSecondaryPoolv9)
+            for (String disc : getAdvancedConfig().standArrowSecondaryPoolv11)
             {
                 String[] split = disc.split(":");
 
@@ -514,12 +785,12 @@ public abstract class ConfigManager {
     }
 
     public static void loadFoodClear(){
-        if (getAdvancedConfig().pearlJamFoodEffect != null){
+        if (getAdvancedConfig().pearlJamFoodEffectv2 != null){
             MainUtil.foodCuresThat.clear();
             MainUtil.foodAddsThat.clear();
             MainUtil.specialFoodRemoves.clear();
             MainUtil.pearlJamFallback = null;
-            for (String entry : getAdvancedConfig().pearlJamFoodEffect){
+            for (String entry : getAdvancedConfig().pearlJamFoodEffectv2){
                 try {
                     String[] split = entry.split(":");
                     if (split[0].equals("fallback")){

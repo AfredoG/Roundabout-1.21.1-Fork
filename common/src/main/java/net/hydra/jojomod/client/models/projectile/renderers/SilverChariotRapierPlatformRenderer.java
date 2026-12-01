@@ -6,10 +6,8 @@ import com.mojang.math.Axis;
 import net.hydra.jojomod.Roundabout;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.models.layers.ModEntityRendererClient;
-import net.hydra.jojomod.client.models.projectile.SilverChariotRapierModel;
 import net.hydra.jojomod.client.models.projectile.SilverChariotRapierPlatformModel;
 import net.hydra.jojomod.entity.projectile.SilverChariotRapierPlatformEntity;
-import net.hydra.jojomod.entity.projectile.SilverChariotRapierShotEntity;
 import net.hydra.jojomod.entity.stand.SilverChariotEntity;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.minecraft.client.Minecraft;
@@ -31,7 +29,7 @@ public class SilverChariotRapierPlatformRenderer extends EntityRenderer<SilverCh
         this.model = new SilverChariotRapierPlatformModel<>($$0.bakeLayer(ModEntityRendererClient.SILVER_CHARIOT_RAPIER_PLATFORM_LAYER));
     }
 
-    // private static final ResourceLocation ANIME_PART_3 = new ResourceLocation(Roundabout.MOD_ID, "textures/entity/projectile/anime_part_3_rapier.png");
+    // private static final ResourceLocation ANIME_PART_3 = net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "textures/entity/projectile/anime_part_3_rapier.png");
 
     private static final ResourceLocation PART_3 = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "textures/stand/silver_chariot/silver_chariot.png");
     private static final ResourceLocation PART_3_GREY = ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "textures/stand/silver_chariot/anime_silver_chariot.png");

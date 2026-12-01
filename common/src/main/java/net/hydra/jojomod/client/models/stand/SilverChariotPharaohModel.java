@@ -7,7 +7,11 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import net.hydra.jojomod.client.models.stand.animations.SilverChariotAnimations;
 import net.hydra.jojomod.client.models.stand.animations.StandAnimations;
+import net.hydra.jojomod.client.models.stand.renderers.SilverChariotBaseRenderer;
+import net.hydra.jojomod.client.models.substand.zsabbathsouls.animations.MobSoulAnimation;
 import net.hydra.jojomod.entity.stand.SilverChariotEntity;
+import net.hydra.jojomod.event.index.PowerIndex;
+import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.stand.powers.PowersSilverChariot;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.model.geom.ModelPart;
@@ -19,7 +23,7 @@ import org.joml.Vector3f;
 
 public class SilverChariotPharaohModel<T extends SilverChariotEntity> extends StandModel<T> {
     // This layer location should be baked with EntityRendererProvider.Context in the entity renderer and passed into this model's constructor
-    // public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(new ResourceLocation("modid", "unknown"), "main");
+    // public static final ModelLayerLocation LAYER_LOCATION = new ModelLayerLocation(ResourceLocation.fromNamespaceAndPath("modid", "unknown"), "main");
     // private final ModelPart stand;
     private final ModelPart stand2;
     // private final ModelPart head;
@@ -301,14 +305,117 @@ public class SilverChariotPharaohModel<T extends SilverChariotEntity> extends St
         return entity.getSkin() != SilverChariotEntity.PART_5 ? this.right_offhand_item : this.left_offhand_item;
     }
 
+    public void renderArmsOnlyForUserInFirstPersonControlMode() {
+        stand.skipDraw = true;
+        stand2.skipDraw = true;
+        head.skipDraw = true;
+        head2.skipDraw = true;
+        head_armor.skipDraw = true;
+
+        body.skipDraw = true;
+        body2.skipDraw = true;
+        torso.skipDraw = true;
+        upper_chest.skipDraw = true;
+        upper_chest_only.skipDraw = true;
+        chest_armor.skipDraw = true;
+
+        lower_chest.skipDraw = true;
+        lower_torso.skipDraw = true;
+        lower_armor.skipDraw = true;
+        // legs.skipDraw = true;
+        legs.visible = false;
+
+        // BAM.skipDraw = true;
+        BAM.visible = false;
+
+        right_arm.skipDraw = false;
+        left_arm.skipDraw = false;
+    }
+
+    public void resetSkipDraw() {
+        stand.skipDraw = false;
+        stand2.skipDraw = false;
+        head.skipDraw = false;
+        head2.skipDraw = false;
+        head_armor.skipDraw = false;
+
+        body.skipDraw = false;
+        body2.skipDraw = false;
+        torso.skipDraw = false;
+        upper_chest.skipDraw = false;
+        upper_chest_only.skipDraw = false;
+        chest_armor.skipDraw = false;
+
+        lower_chest.skipDraw = false;
+        lower_torso.skipDraw = false;
+        lower_armor.skipDraw = false;
+        // legs.skipDraw = false;
+        legs.visible = true;
+
+        // BAM.skipDraw = false;
+        BAM.visible = true;
+
+        right_arm.skipDraw = false;
+        left_arm.skipDraw = false;
+    }
+
+    public void rightSwordOn() {
+        this.right_sword.visible = true;
+    }
+
+    public void rightSwordOff() {
+        this.right_sword.visible = false;
+    }
+
+    public void leftSwordOn() {
+        this.left_sword.visible = true;
+    }
+
+    public void leftSwordOff() {
+        this.left_sword.visible = false;
+    }
+
+    public void rightBladeOn() {
+        this.right_blade.visible = true;
+    }
+
+    public void rightBladeOff() {
+        this.right_blade.visible = false;
+    }
+
+    public void leftBladeOn() {
+        this.left_blade.visible = true;
+    }
+
+    public void leftBladeOff() {
+        this.left_blade.visible = false;
+    }
+
+    public void bamOn() {
+        this.BAM.visible = true;
+    }
+
+    public void bamOff() {
+        this.BAM.visible = false;
+    }
+
+    public ModelPart getRightArm() {
+        return this.right_arm;
+    }
+
+    public ModelPart getLeftArm() {
+        return this.left_arm;
+    }
+
     PowersSilverChariot powers = new PowersSilverChariot(null);
 
     @Override
     public void setupAnim(T pEntity, float pLimbSwing, float pLimbSwingAmount, float pAgeInTicks, float pNetHeadYaw, float pHeadPitch) {
         Minecraft minecraft = Minecraft.getInstance();
         super.setupAnim(pEntity, pLimbSwing, pLimbSwingAmount, pAgeInTicks, pNetHeadYaw, pHeadPitch);
+        controlHeadYaw = pNetHeadYaw;
+        controlHeadPitch = pHeadPitch;
         defaultModifiers(pEntity);
-        // defaultAnimations(pEntity, pAgeInTicks, 1 / ((float) Power.getBarrageWindup() / 20));
         float windupLength = 1/((float) powers.getBarrageWindup() / 20f);
         float partial = 1.4f;
         float full = 1.16666f;
@@ -316,33 +423,61 @@ public class SilverChariotPharaohModel<T extends SilverChariotEntity> extends St
             partial = 1.4f - Math.min(0.5f,0.9f*((float) pEntity.getMeltLevel()));
             full = 1.16666f - Math.min(0.5f,0.07f*((float) pEntity.getMeltLevel()));
         }
-
-        // this.animate(pEntity.scBlock, SilverChariotAnimations.Block, pAgeInTicks, 1f);
-        // this.animate(pEntity.scBarrage, SilverChariotAnimations.Barrage, pAgeInTicks, 1f);
-        // this.animate(pEntity.scBarrageDamage, SilverChariotAnimations.BarrageDamage, pAgeInTicks, 1f);
-        // this.animate(pEntity.scBarrageCharge, SilverChariotAnimations.BarrageCharge, pAgeInTicks, 1f);
-        // this.animate(pEntity, SilverChariotAnimations, pAgeInTicks, 1f);
+        /*
         this.head.visible = !(pEntity.isRemoteControlled()
                 && pEntity.getUser() == minecraft.player
                 && minecraft.options.getCameraType().isFirstPerson());
-        if (!pEntity.isPart5Skin()) {
+        */
+
+        /*
+        if ((pEntity.isRemoteControlled()
+                && pEntity.getUser() == minecraft.player
+                && minecraft.options.getCameraType().isFirstPerson())) {
+            this.renderArmsOnlyForUserInFirstPersonControlMode();
+        } else {
+            resetSkipDraw();
+        }
+        */
+
+        // if (!pEntity.isPart5Skin()) {
+        /*
+        if (pEntity.isRightHanded()) {
             this.right_sword.visible = true;
             this.left_sword.visible = false;
         } else {
             this.right_sword.visible = false;
             // this.left_sword.visible = true;
-            if (pEntity.getAnimation() == SilverChariotEntity.SC_OFFHAND_WEAPON_SWIPE) {
+            if (pEntity.isPart5Skin() && pEntity.getAnimation() == SilverChariotEntity.SC_OFFHAND_WEAPON_SWIPE) {
                 this.left_sword.visible = false;
             } else {
                 this.left_sword.visible = true;
             }
         }
 
+        if (pEntity.getHasRapier()) {
+            this.right_blade.visible = true;
+            this.left_blade.visible = true;
+        } else {
+            this.right_blade.visible = false;
+            this.left_blade.visible = false;
+        }
+        */
+
+        /*
+        if (((StandUser) pEntity.getUser()).roundabout$getStandPowers() instanceof PowersSilverChariot PSC && PSC.onCooldown(PowersSilverChariot.SKILL_SILVER_CHARIOT_SWORD_SHOOT_INDEX)) {
+            this.right_blade.visible = false;
+            this.left_blade.visible = false;
+        } else {
+            this.right_blade.visible = true;
+            this.left_blade.visible = true;
+        }
+        */
+
         this.animate(pEntity.scFallBrace, SilverChariotAnimations.FallBrace(), pAgeInTicks, 1f);
-        this.animate(pEntity.scGuardLeftBreak, SilverChariotAnimations.LeftGuardBreak(), pAgeInTicks, 1.8f);
+        this.animate(pEntity.scGuardLeftBreak, SilverChariotAnimations.LeftGuardBreak(), pAgeInTicks, 2.4f);
         this.animate(pEntity.scGuardLeftStart, SilverChariotAnimations.LeftGuardStart(), pAgeInTicks, 1f);
-        this.animate(pEntity.scGuardLeftHit, SilverChariotAnimations.LeftGuardHit(), pAgeInTicks, 1f);
-        this.animate(pEntity.scGuardRightBreak, SilverChariotAnimations.RightGuardBreak(), pAgeInTicks, 1.8f);
+        this.animate(pEntity.scGuardLeftHit, SilverChariotAnimations.LeftGuardHit(), pAgeInTicks, 1.3f);
+        this.animate(pEntity.scGuardRightBreak, SilverChariotAnimations.RightGuardBreak(), pAgeInTicks, 2.4f);
         this.animate(pEntity.scGuardRightStart, SilverChariotAnimations.RightGuardStart(), pAgeInTicks, 1f);
         this.animate(pEntity.scGuardRightHit, SilverChariotAnimations.RightGuardHit(), pAgeInTicks, 1f);
         this.animate(pEntity.scBarrageDamage, StandAnimations.BARRAGEDAMAGE, pAgeInTicks, 2.5f);
@@ -350,48 +485,60 @@ public class SilverChariotPharaohModel<T extends SilverChariotEntity> extends St
         this.animate(pEntity.scLeftHit2, SilverChariotAnimations.LeftHit2(), pAgeInTicks, full);
         this.animate(pEntity.scLeftHit3, SilverChariotAnimations.LeftHit3(), pAgeInTicks, full);
         this.animate(pEntity.scLeftBarrageWindup, SilverChariotAnimations.LeftBarrageWindup(), pAgeInTicks, windupLength);
-        this.animate(pEntity.scLeftBarrage, SilverChariotAnimations.LeftBarrage(), pAgeInTicks, 1.1f);
+        this.animate(pEntity.scLeftBarrage, SilverChariotAnimations.LeftBarrage(), pAgeInTicks, 1.5f);
         this.animate(pEntity.scRightHit1, SilverChariotAnimations.RightHit1(), pAgeInTicks, partial);
         this.animate(pEntity.scRightHit2, SilverChariotAnimations.RightHit2(), pAgeInTicks, full);
         this.animate(pEntity.scRightHit3, SilverChariotAnimations.RightHit3(), pAgeInTicks, full);
         this.animate(pEntity.scRightBarrageWindup, SilverChariotAnimations.RightBarrageWindup(), pAgeInTicks, 1f);
-        this.animate(pEntity.scRightBarrage, SilverChariotAnimations.RightBarrage(), pAgeInTicks, 1.1f);
+        this.animate(pEntity.scRightBarrage, SilverChariotAnimations.RightBarrage(), pAgeInTicks, 1.5f);
         this.animate(pEntity.scIdleArmoured, SilverChariotAnimations.Idle(), pAgeInTicks, 1f);
         this.animate(pEntity.scIdleNotArmoured, SilverChariotAnimations.IdleArmorless(), pAgeInTicks, 1f);
         this.animate(pEntity.scPart3Pose, SilverChariotAnimations.Part3Pose(), pAgeInTicks, 1f);
         this.animate(pEntity.scPart5Pose, SilverChariotAnimations.Part5Pose(), pAgeInTicks, 1f);
+        this.animate(pEntity.scIdleArmouredFake, SilverChariotAnimations.Idle(), pAgeInTicks, 1f);
+        this.animate(pEntity.scPart3PoseFake, SilverChariotAnimations.Part3Pose(), pAgeInTicks, 1f);
+        this.animate(pEntity.scPart5PoseFake, SilverChariotAnimations.Part5Pose(), pAgeInTicks, 1f);
         this.animate(pEntity.scToggleRightSword, SilverChariotAnimations.RightSword(), pAgeInTicks, 1f);
         this.animate(pEntity.scToggleLeftSword, SilverChariotAnimations.LeftSword(), pAgeInTicks, 1f);
         this.animate(pEntity.scHideRapiers, StandAnimations.HIDE_FISTS, pAgeInTicks, 1f);
         this.animate(pEntity.scToggleNotArmouredState, SilverChariotAnimations.Armorless(), pAgeInTicks, 1f);
-        this.animate(pEntity.scRightVault, SilverChariotAnimations.RightVault(), pAgeInTicks, 1.5f);
-        this.animate(pEntity.scLeftVault, SilverChariotAnimations.LeftVault(), pAgeInTicks, 1.5f);
-        this.animate(pEntity.scRightRapierSpin, SilverChariotAnimations.RightRapierSpin(), pAgeInTicks, 1f);
-        this.animate(pEntity.scLeftRapierSpin, SilverChariotAnimations.LeftRapierSpin(), pAgeInTicks, 1f);
+        this.animate(pEntity.scRightVault, SilverChariotAnimations.RightVault(), pAgeInTicks, 1.8f);
+        this.animate(pEntity.scLeftVault, SilverChariotAnimations.LeftVault(), pAgeInTicks, 1.8f);
+        this.animate(pEntity.scRightRapierSpin, SilverChariotAnimations.RightRapierSpin(), pAgeInTicks, 1.3f);
+        this.animate(pEntity.scLeftRapierSpin, SilverChariotAnimations.LeftRapierSpin(), pAgeInTicks, 1.3f);
         this.animate(pEntity.scRightRapierSlash, SilverChariotAnimations.RightRapierSlash(), pAgeInTicks, 1.3f);
         this.animate(pEntity.scLeftRapierSlash, SilverChariotAnimations.LeftRapierSlash(), pAgeInTicks, 1.3f);
-        // this.animate(pEntity.scRightRapierSlash, SilverChariotAnimations.RightHit2(), pAgeInTicks, 1.3f);
-        // this.animate(pEntity.scLeftRapierSlash, SilverChariotAnimations.LeftHit2(), pAgeInTicks, 1.3f);
-        this.animate(pEntity.scRightSlabCutting, SilverChariotAnimations.RightHit2(), pAgeInTicks, 1.3f);
-        this.animate(pEntity.scLeftSlabCutting, SilverChariotAnimations.LeftHit2(), pAgeInTicks, 1.3f);
+        this.animate(pEntity.scRightSlabCutting, SilverChariotAnimations.RightHit2(), pAgeInTicks, 1.4f);
+        this.animate(pEntity.scLeftSlabCutting, SilverChariotAnimations.LeftHit2(), pAgeInTicks, 1.4f);
         this.animate(pEntity.scRightOffhandSwipe, SilverChariotAnimations.RightOffhandSwipe(), pAgeInTicks, 1.4f);
         this.animate(pEntity.scLeftOffhandSwipe, SilverChariotAnimations.LeftOffhandSwipe(), pAgeInTicks, 1.4f);
-        this.animate(pEntity.scUserCarry, SilverChariotAnimations.UserCarry(), pAgeInTicks, 1f);
+        this.animate(pEntity.scUserCarry, SilverChariotAnimations.UserCarry(), pAgeInTicks, 1.3f);
         this.animate(pEntity.scUserCarryIdle, SilverChariotAnimations.CarryIdle(), pAgeInTicks, 1f);
-        this.animate(pEntity.scUserThrow, SilverChariotAnimations.UserThrow(), pAgeInTicks, 1f);
+        this.animate(pEntity.scUserThrow, SilverChariotAnimations.UserThrow(), pAgeInTicks, 1.8f);
         this.animate(pEntity.scArmIdle, SilverChariotAnimations.ArmIdle(), pAgeInTicks, 1f);
-        this.animate(pEntity.scRightRapierShotHold, SilverChariotAnimations.RightSwordShotHOLD_AIM(), pAgeInTicks, 1f);
-        this.animate(pEntity.scRightRapierShotRelease, SilverChariotAnimations.RightSwordShotRELEASE_TAP(), pAgeInTicks, 1f);
-        this.animate(pEntity.scLeftRapierShotHold, SilverChariotAnimations.LeftSwordShotHOLD_AIM(), pAgeInTicks, 1f);
-        this.animate(pEntity.scLeftRapierShotRelease, SilverChariotAnimations.LeftSwordShotRELEASE_TAP(), pAgeInTicks, 1f);
-        this.animate(pEntity.scRightStatueCutting, SilverChariotAnimations.RightStatueCutting(), pAgeInTicks, 2.0f);
-        this.animate(pEntity.scLeftStatueCutting, SilverChariotAnimations.LeftStatueCutting(), pAgeInTicks, 2.0f);
+        this.animate(pEntity.scRightRapierShotHold, SilverChariotAnimations.RightSwordShotHOLD_AIM(), pAgeInTicks, 1.5f);
+        this.animate(pEntity.scRightRapierShotRelease, SilverChariotAnimations.RightSwordShotRELEASE_TAP(), pAgeInTicks, 1.5f);
+        this.animate(pEntity.scLeftRapierShotHold, SilverChariotAnimations.LeftSwordShotHOLD_AIM(), pAgeInTicks, 1.5f);
+        this.animate(pEntity.scLeftRapierShotRelease, SilverChariotAnimations.LeftSwordShotRELEASE_TAP(), pAgeInTicks, 1.5f);
+        this.animate(pEntity.scRightStatueCutting, SilverChariotAnimations.RightStatueCutting(), pAgeInTicks, 2.5f);
+        this.animate(pEntity.scLeftStatueCutting, SilverChariotAnimations.LeftStatueCutting(), pAgeInTicks, 2.5f);
         this.animate(pEntity.scHideRightArm, SilverChariotAnimations.HideRightArm(), pAgeInTicks, 1f);
         this.animate(pEntity.scHideLeftArm, SilverChariotAnimations.HideLeftArm(), pAgeInTicks, 1f);
         this.animate(pEntity.scMiningBarrageRight, SilverChariotAnimations.RightBarrage(), pAgeInTicks, 1.65f);
         this.animate(pEntity.scMiningBarrageLeft, SilverChariotAnimations.LeftBarrage(), pAgeInTicks, 1.65f);
         this.animate(pEntity.scBarrageFinisherRight, SilverChariotAnimations.RightHit3(), pAgeInTicks, 2.2f);
         this.animate(pEntity.scBarrageFinisherLeft, SilverChariotAnimations.LeftHit3(), pAgeInTicks, 2.2f);
+        this.animate(pEntity.scArmourShed, SilverChariotAnimations.ArmorShed(), pAgeInTicks, 1f);
+        this.animate(pEntity.grabbedStandByBlackSabbath, MobSoulAnimation.grabbed_humanoid_stand,  pAgeInTicks, 1f);
+        if (!pEntity.getArmoured()) {
+            float time = (pEntity.tickCount + pAgeInTicks) * SilverChariotBaseRenderer.unarmouredOscillationSpeed();
+            float minAlpha = 0.35F;
+            float maxAlpha = 0.85F;
+            float alphaRange = maxAlpha - minAlpha;
+            float afterimageAlpha = minAlpha +
+                    (Mth.sin(time) + 1.0F) / 2.0F * alphaRange;
+            this.setAlpha(afterimageAlpha);
+        }
     }
 
     @Override
@@ -401,13 +548,25 @@ public class SilverChariotPharaohModel<T extends SilverChariotEntity> extends St
         float blue = net.minecraft.util.FastColor.ARGB32.blue(argbColor) / 255.0F;
         float alpha = net.minecraft.util.FastColor.ARGB32.alpha(argbColor) / 255.0F;
 
-        // stand.render(poseStack, vertexConsumer, packedLight, packedOverlay, red, green, blue, alpha);
+        // stand.render(poseStack, vertexConsumer, packedLight, packedOverlay, net.minecraft.util.FastColor.ARGB32.colorFromFloat(alpha, red, green, blue));
         super.renderToBuffer(poseStack, vertexConsumer, packedLight, packedOverlay, net.minecraft.util.FastColor.ARGB32.colorFromFloat(alpha, red, green, blue));
     }
 
     @Override
     public ModelPart root() {
         return stand;
+    }
+
+    @Override
+    public void rotateStand(T mobEntity, ModelPart stand, float tickDelta) {
+        if (!mobEntity.isRemoteControlled()) {
+            super.rotateStand(mobEntity, stand, tickDelta);
+            return;
+        }
+        mobEntity.setStandRotationX(0.0F);
+        mobEntity.setStandRotationY(0.0F);
+        mobEntity.setStandRotationZ(0.0F);
+        setStandRotations(0.0F, 0.0F, 0.0F);
     }
 
     @Override
@@ -432,17 +591,5 @@ public class SilverChariotPharaohModel<T extends SilverChariotEntity> extends St
         entity.setBodyRotationX(0.0F);
         entity.setBodyRotationY(0.0F);
         setBodyRotations(0.0F, 0.0F);
-    }
-
-    @Override
-    public void rotateStand(T mobEntity, ModelPart stand, float tickDelta) {
-        if (!mobEntity.isRemoteControlled()) {
-            super.rotateStand(mobEntity, stand, tickDelta);
-            return;
-        }
-        mobEntity.setStandRotationX(0.0F);
-        mobEntity.setStandRotationY(0.0F);
-        mobEntity.setStandRotationZ(0.0F);
-        setStandRotations(0.0F, 0.0F, 0.0F);
     }
 }

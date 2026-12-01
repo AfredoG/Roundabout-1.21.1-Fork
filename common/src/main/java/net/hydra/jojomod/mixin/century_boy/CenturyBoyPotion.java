@@ -17,7 +17,7 @@ public abstract class CenturyBoyPotion {
             target = "Lnet/minecraft/world/effect/MobEffect;applyEffectTick(Lnet/minecraft/world/entity/LivingEntity;I)Z"))
     private boolean roundabout$cancelEffectTick(MobEffect effect, LivingEntity entity, int amplifier,
             Operation<Boolean> original) {
-        if (effect != MobEffects.WITHER.value() && entity instanceof StandUser user
+        if (effect != net.hydra.jojomod.event.ModEffects.STAND_VIRUS.value() && effect != MobEffects.WITHER.value() && entity instanceof StandUser user
                 && user.roundabout$getStandPowers() instanceof Powers20thCenturyBoy powers && powers.invincibleState) {
             // Skip this application, but retain the effect and its normal duration countdown.
             return true;

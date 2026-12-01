@@ -24,6 +24,7 @@ public class ModItemModels {
     public static ModelResourceLocation STREET_SIGN_DIO_HELD = new ModelResourceLocation(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "item/street_sign_dio_item_held"), ModelResourceLocation.STANDALONE_VARIANT);
     public static ModelResourceLocation STREET_SIGN_DIO_HELD_D = new ModelResourceLocation(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "item/street_sign_dio_item_held_damaged"), ModelResourceLocation.STANDALONE_VARIANT);
     public static ModelResourceLocation STREET_SIGN_DIO_HELD_D2 = new ModelResourceLocation(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "item/street_sign_dio_item_held_damaged_2"), ModelResourceLocation.STANDALONE_VARIANT);
+    public static ModelResourceLocation STEEL_BALL_IN_HAND = new ModelResourceLocation(ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "item/steel_ball_in_hand"), ModelResourceLocation.STANDALONE_VARIANT);
 
     public static ModelResourceLocation STREET_SIGN_RIGHT_D = new ModelResourceLocation(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "item/street_sign_right_item_damaged"), ModelResourceLocation.STANDALONE_VARIANT);
     public static ModelResourceLocation STREET_SIGN_RIGHT_D2 = new ModelResourceLocation(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "item/street_sign_right_item_damaged_2"), ModelResourceLocation.STANDALONE_VARIANT);

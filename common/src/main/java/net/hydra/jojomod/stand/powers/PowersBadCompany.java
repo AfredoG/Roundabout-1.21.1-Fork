@@ -1,9 +1,11 @@
 package net.hydra.jojomod.stand.powers;
 
 import com.google.common.collect.Lists;
+import com.mojang.blaze3d.vertex.PoseStack;
 import net.hydra.jojomod.access.IPlayerEntity;
 import net.hydra.jojomod.client.ClientUtil;
 import net.hydra.jojomod.client.StandIcons;
+import net.hydra.jojomod.client.StandIndicatorsRenderer;
 import net.hydra.jojomod.client.hud.StandHudRender;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.badCompanyTroops.*;
@@ -22,6 +24,7 @@ import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.Options;
 import net.minecraft.client.gui.GuiGraphics;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.world.entity.LivingEntity;
@@ -35,7 +38,7 @@ import java.util.List;
 
 public class PowersBadCompany extends NewDashPreset {
     @Override public boolean isWip(){return true;}
-    @Override public Component ifWipListDevStatus(){ return Component.translatable(  "roundabout.dev_status.active").withStyle(ChatFormatting.GREEN);}
+    @Override public Component ifWipListDevStatus(){ return Component.translatable(  "roundabout.dev_status.paused").withStyle(ChatFormatting.YELLOW);}
     @Override public Component ifWipListDev(){ return Component.literal("DOGael Arts").withStyle(ChatFormatting.AQUA);}
 
     public PowersBadCompany(LivingEntity self) { super(self); }
@@ -64,7 +67,8 @@ public class PowersBadCompany extends NewDashPreset {
         BUNDLE_SUMMON = 51,
         HELICOPTER_SUMMON = 52,
         TANK_SUMMON = 53,
-        MINE_PLANT = 54;
+        MINE_PLANT = 54,
+        SUMMON_SOUNDS = 55;
 
     @Override
     public List<Byte> getSkinList() {
@@ -140,6 +144,26 @@ public class PowersBadCompany extends NewDashPreset {
         super.renderIcons(context, x, y);
     }
 
+    public boolean shouldRenderIconEntity(LivingEntity LE) {
+        if (LE instanceof BCTroop Troop && Troop.isRechargingClient()) {
+            if (this.getSelf() instanceof Player && this.getSelf().distanceToSqr(LE) <= 1024) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public void renderIconEntity(LivingEntity LE, PoseStack matrixStack, MultiBufferSource bufferSource) {
+        Minecraft mc = Minecraft.getInstance();
+        if (LE instanceof BCSoldier) {
+            StandIndicatorsRenderer.renderSimpleIconOnTop(LE, matrixStack, bufferSource, mc.getEntityRenderDispatcher(),
+                    0.725F, 0.5f, StandIcons.BAD_COMPANY_AMMUNITION);
+        }else {
+            StandIndicatorsRenderer.renderSimpleIconOnTop(LE, matrixStack, bufferSource, mc.getEntityRenderDispatcher(),
+                    0.045F, 0.15f, StandIcons.BAD_COMPANY_AMMUNITION);
+        }
+    }
+
     @Override
     public void powerActivate(PowerContext context) {
         switch (context)
@@ -155,6 +179,9 @@ public class PowersBadCompany extends NewDashPreset {
             }
             case SKILL_3_NORMAL, SKILL_3_GUARD, SKILL_3_CROUCH, SKILL_3_CROUCH_GUARD -> {
                 dash();
+            }
+            case SKILL_4_NORMAL -> {
+                openBadCompanyDefense();
             }
         }
     }
@@ -180,13 +207,23 @@ public class PowersBadCompany extends NewDashPreset {
     }
 
     public float getSoundVolumeFromByte(byte soundChoice){
-        if (soundChoice == SoundIndex.SUMMON_SOUND) {
-            return 0.6f;
-        }else if (soundChoice == SoundIndex.SUMMON_SOUND_2) {
+        if (soundChoice == SoundIndex.SUMMON_SOUND || soundChoice == SoundIndex.SUMMON_SOUND_2
+                || soundChoice == BUNDLE_SUMMON|| soundChoice == SOLDIER_SUMMON
+                || soundChoice == HELICOPTER_SUMMON || soundChoice == TANK_SUMMON ) {
             return 0.6f;
         }
 
         return super.getSoundVolumeFromByte(soundChoice);
+    }
+
+    @Override
+    public byte getSoundCancelingGroupByte(byte soundChoice) {
+        if (soundChoice == TANK_SUMMON || soundChoice == SOLDIER_SUMMON
+                || soundChoice == BUNDLE_SUMMON || soundChoice == HELICOPTER_SUMMON) {
+            return SUMMON_SOUNDS;
+        }
+
+        return super.getSoundCancelingGroupByte(soundChoice);
     }
 
     HashSet<BCTroop> activeTroops = new HashSet<>();
@@ -196,20 +233,13 @@ public class PowersBadCompany extends NewDashPreset {
         }
     }
 
-    private void openTroopSelector() {
-        ClientUtil.openTroopSelectionScreen();
-    }
-    private void openTroopTactics() {
-        ClientUtil.openTroopTacticsScreen();
-    }
+    private void openTroopSelector() { ClientUtil.openTroopSelectionScreen(); }
+    private void openTroopTactics() { ClientUtil.openTroopTacticsScreen(); }
+    private void openBadCompanyDefense() { ClientUtil.openBadCompanyDefenseScreen(); }
 
-    public void returnTroops() {
-        tryPowerPacket(PowerIndex.POWER_1_SNEAK);
-    }
+    public void returnTroops() { tryPowerPacket(PowerIndex.POWER_1_SNEAK); }
 
-    public void selectedTroop(int id) {
-        tryIntPowerPacket(PowerIndex.POWER_1, id);
-    }
+    public void selectedTroop(int id) { tryIntPowerPacket(PowerIndex.POWER_1, id); }
 
     public void selectedTactics(int id) {
         if (id == TACTIC_FIRE) {
@@ -304,6 +334,8 @@ public class PowersBadCompany extends NewDashPreset {
         if (move == PowerIndex.POWER_1) {
             syncTotalTroopsOut();
 
+            this.stopSoundsIfNearby(SUMMON_SOUNDS, 100, true);
+
             if (chargeTime == TROOP) {
                 spawnSoldier(false);
             }else if (chargeTime == BUNDLE) {
@@ -312,7 +344,6 @@ public class PowersBadCompany extends NewDashPreset {
                 playStandUserOnlySoundsIfNearby(HELICOPTER_SUMMON, 8, false, false);
             }else if (chargeTime == TANK) {
                 spawnTank();
-
             }
 
             syncTotalTroopsOut();
@@ -447,10 +478,7 @@ public class PowersBadCompany extends NewDashPreset {
     private void sendTroopsShootSignal(Vec3 pos){
         initActiveTroops();
         for (BCTroop T : activeTroops) {
-            if (T instanceof BCSoldier Soldier) {
-                Soldier.shootAtPosition(pos);
-            }
-            //T.setCurrentTactic(tactic.id);
+            T.shootAtPosition(pos);
         }
     }
 

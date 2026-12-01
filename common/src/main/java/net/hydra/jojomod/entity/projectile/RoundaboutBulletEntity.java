@@ -3,6 +3,7 @@ package net.hydra.jojomod.entity.projectile;
 import net.hydra.jojomod.access.IAbstractArrowAccess;
 import net.hydra.jojomod.access.IEnderMan;
 import net.hydra.jojomod.access.IProjectileAccess;
+import net.hydra.jojomod.access.ITrailedEntity;
 import net.hydra.jojomod.client.ClientNetworking;
 import net.hydra.jojomod.entity.ModEntities;
 import net.hydra.jojomod.entity.objects.GentlyWeepsEntity;
@@ -11,8 +12,10 @@ import net.hydra.jojomod.event.powers.StandPowers;
 import net.hydra.jojomod.event.powers.StandUser;
 import net.hydra.jojomod.item.ModItems;
 import net.hydra.jojomod.sound.ModSounds;
+import net.hydra.jojomod.stand.powers.PowersGoldExperience;
 import net.hydra.jojomod.stand.powers.PowersKillerQueen;
 import net.hydra.jojomod.util.MainUtil;
+import net.hydra.jojomod.util.TrailData;
 import net.minecraft.core.particles.BlockParticleOption;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
@@ -42,9 +45,9 @@ import org.joml.Vector3f;
 import java.util.ArrayList;
 import java.util.List;
 
-public class RoundaboutBulletEntity extends AbstractArrow {
+public class RoundaboutBulletEntity extends AbstractArrow implements ITrailedEntity {
+    private final TrailData trailData = new TrailData(16, new Vec3(0, 0.1, 0), 12);
     private Vec3 spawnPos = null;
-    private final List<Vec3> trailPoints = new ArrayList<>();
     // trail length
     private static final int MAX_TRAIL_POINTS = 16;
 
@@ -60,9 +63,6 @@ public class RoundaboutBulletEntity extends AbstractArrow {
         super(ModEntities.ROUNDABOUT_BULLET_ENTITY, p_36862_, p_36863_, p_36864_, $$0, new ItemStack(net.minecraft.world.item.Items.ARROW), null);
     }
 
-    public List<Vec3> getTrailPoints() {
-        return this.trailPoints;
-    }
 
     @Override
     public void addAdditionalSaveData(CompoundTag tag) {
@@ -196,6 +196,7 @@ public class RoundaboutBulletEntity extends AbstractArrow {
     public boolean isHattan = false;
     public boolean isKillerQueen = false;
     public float manhattanDamage = 0.0F;
+    public float manhattanStandDamage = 0.0F;
 
     @Override
     public void onHitEntity(EntityHitResult result) {
@@ -283,6 +284,7 @@ public class RoundaboutBulletEntity extends AbstractArrow {
 
                 if (didDamage) {
                     applyEffect(livingEntity);
+                    PowersGoldExperience.applyTreeImbueOnProjectileHit(this, livingEntity);
                 }
 
                 if (didDamage && getAmmoType() == SNUBNOSE || getAmmoType() == BERETTA && outsideOfTimeStop == 0) {
@@ -291,9 +293,9 @@ public class RoundaboutBulletEntity extends AbstractArrow {
                 }
             } else {
                 boolean didDamage = livingEntity.hurt(ModDamageTypes.of(level(), getDamageType(), this, this.getOwner()), damageManhattan);
-
                 if (didDamage) {
                     applyEffect(livingEntity);
+                    PowersGoldExperience.applyTreeImbueOnProjectileHit(this, livingEntity);
                 }
 
                 if (didDamage && getAmmoType() == SNUBNOSE || getAmmoType() == BERETTA && outsideOfTimeStop == 0) {
@@ -304,8 +306,6 @@ public class RoundaboutBulletEntity extends AbstractArrow {
                 if (livingEntity.isAlive()) {
                     doPostHurtXtraDamage(livingEntity);
                 }
-
-
             }
         }else if (entity instanceof GentlyWeepsEntity gwe){
                 GentlyWeepsEntity.dealWithProjectile(this,gwe);
@@ -349,18 +349,10 @@ public class RoundaboutBulletEntity extends AbstractArrow {
 
     protected void doPostHurtXtraDamage(LivingEntity target) {
         /*Bonus stand damage for Manhattan Transfer*/
-        float mult = this.getAmmoType() == TOMMY_GUN ? 0.1F : 1F;
-        float amount = 0;
-        float finalDamage = 0;
-        if(target instanceof Player || MainUtil.isBossMob(target)){
-            amount = (1 + manhattanDamage / 8)*0.7F;
-            if (this.getAmmoType() == SNIPER){amount+=0.5F;}
-        } else {
-            amount = 1 + manhattanDamage / 5;
-        }
-        finalDamage = amount <= 4 ? amount : 4;
-
-        target.hurt(ModDamageTypes.of(level(), ModDamageTypes.STAND, this, this.getOwner()), finalDamage * mult);
+        float balanceDamage = target instanceof Player || MainUtil.isBossMob(target) || this.getAmmoType() == TOMMY_GUN ? manhattanStandDamage / 1.75f : manhattanStandDamage / 1.5f;
+        float mult = this.getAmmoType() == TOMMY_GUN ? 0.25F : 1F;
+        System.out.println(Math.min(balanceDamage, 8) * mult);
+        target.hurt(ModDamageTypes.of(level(), ModDamageTypes.STAND, this, this.getOwner()), Math.min(balanceDamage, 8) * mult);
     }
 
     @Override
@@ -422,17 +414,6 @@ public class RoundaboutBulletEntity extends AbstractArrow {
             this.setDeltaMovement(delta);
         }
 
-        // for getting the trail
-        if (this.level().isClientSide()) {
-            if (!this.inGround && !this.isRemoved()) {
-                this.trailPoints.add(this.position().add(0, 0.1, 0));
-                if (this.trailPoints.size() > MAX_TRAIL_POINTS) {
-                    this.trailPoints.remove(0);
-                }
-            } else if (this.inGround) {
-                this.trailPoints.clear();
-            }
-        }
     }
 
     /** AbstractArrow persists a nonempty item; getPickupItem() still forbids actual pickup. */
@@ -457,6 +438,7 @@ public class RoundaboutBulletEntity extends AbstractArrow {
 
     @Override
     protected void onHitBlock(BlockHitResult $$0) {
+        PowersGoldExperience.applyTreeImbueOnBlockHit(this, $$0);
         this.setSuperThrown(false);
         this.setDeltaMovement(Vec3.ZERO);
         if (!level().isClientSide) {
@@ -499,5 +481,16 @@ public class RoundaboutBulletEntity extends AbstractArrow {
     @Override
     public boolean shouldRender(double $$0, double $$1, double $$2) {
         return true;
+    }
+
+    // trail stuff
+    @Override
+    public TrailData roundabout$getTrailData() {
+        return this.trailData;
+    }
+
+    @Override
+    public boolean roundabout$shouldStopTrail() {
+        return this.inGround;
     }
 }

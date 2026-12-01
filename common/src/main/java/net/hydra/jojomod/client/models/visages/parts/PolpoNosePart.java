@@ -1,0 +1,80 @@
+package net.hydra.jojomod.client.models.visages.parts;
+
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import net.hydra.jojomod.Roundabout;
+import net.hydra.jojomod.client.ClientUtil;
+import net.hydra.jojomod.client.models.PsuedoHierarchicalModel;
+import net.hydra.jojomod.event.powers.TimeStop;
+import net.minecraft.client.model.geom.ModelPart;
+import net.minecraft.client.model.geom.PartPose;
+import net.minecraft.client.model.geom.builders.*;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.texture.OverlayTexture;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+
+public class PolpoNosePart extends PsuedoHierarchicalModel {
+    private final ModelPart nose;
+    private final ModelPart Root;
+
+    public PolpoNosePart() {
+        super(RenderType::entityTranslucent);
+
+        this.Root = createBodyLayer().bakeRoot();
+        this.nose = Root.getChild("nose");
+    }
+
+
+    public static LayerDefinition createBodyLayer() {
+        MeshDefinition meshdefinition = new MeshDefinition();
+        PartDefinition partdefinition = meshdefinition.getRoot();
+
+        PartDefinition nose = partdefinition.addOrReplaceChild("nose", CubeListBuilder.create().texOffs(0, 0).addBox(0.0F, -4.5F, -7.0F, 0.0F, 2.0F, 3.0F, new CubeDeformation(0.0F)), PartPose.offset(0.0F, 0.0F, 0.0F));
+
+        return LayerDefinition.create(meshdefinition, 16, 16);
+    }
+
+
+    @Override
+    public void renderToBuffer(PoseStack poseStack, VertexConsumer vertexConsumer, int packedLight, int packedOverlay, int argbColor) {
+        float red = net.minecraft.util.FastColor.ARGB32.red(argbColor) / 255.0F;
+        float green = net.minecraft.util.FastColor.ARGB32.green(argbColor) / 255.0F;
+        float blue = net.minecraft.util.FastColor.ARGB32.blue(argbColor) / 255.0F;
+        float alpha = net.minecraft.util.FastColor.ARGB32.alpha(argbColor) / 255.0F;
+
+        nose.render(poseStack, vertexConsumer, packedLight, packedOverlay, net.minecraft.util.FastColor.ARGB32.colorFromFloat(alpha, red, green, blue));
+    }
+
+    @Override
+    public ModelPart root() {
+        return Root;
+    }
+
+    @Override
+    public void setupAnim(Entity var1, float pAgeInTicks) {
+
+    }
+    public ResourceLocation getTextureLocation(String path){
+        return net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(Roundabout.MOD_ID, "textures/entity/visage/player_hats/"+path+".png");
+    }
+
+    public void render(Entity context, PoseStack poseStack, MultiBufferSource bufferSource, int light, String path) {
+        VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityCutoutNoCull(getTextureLocation(path)));
+        root().render(poseStack, consumer, light, OverlayTexture.NO_OVERLAY);
+    }
+    public void render(Entity context, float partialTicks, PoseStack poseStack, MultiBufferSource bufferSource,
+                       int light, float r, float g, float b, float alpha, String path) {
+        if (context instanceof LivingEntity LE) {
+            this.root().getAllParts().forEach(ModelPart::resetPose);
+            if (((TimeStop)context.level()).CanTimeStopEntity(context) || ClientUtil.checkIfGamePaused()){
+                partialTicks = 0;
+            }
+            VertexConsumer consumer = bufferSource.getBuffer(RenderType.entityTranslucent(getTextureLocation(path)));
+            //The number at the end is inversely proportional so 2 is half speed
+            root().render(poseStack, consumer, light, OverlayTexture.NO_OVERLAY, net.minecraft.util.FastColor.ARGB32.colorFromFloat(alpha, r, g, b));
+        }
+    }
+}
